@@ -1,0 +1,70 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Resource Details | Future Memory Library</title>
+        <meta name="description" content="Explore preserved digital resources in Future Memory Library.">
+
+        <link rel="stylesheet" href="style.css">
+        <script src="public-resource-details.js" defer></script>
+    </head>
+    <body>
+        <header class="site-header">
+            <nav class="nav container" aria-label="Main navigation">
+                <a class="logo" href="index.html">
+                    <span class="logo-mark" aria-hidden="true"></span>
+                    <span class="logo-text">Future Memory Library</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="index.html#home">Home</a></li>
+                    <li><a href="index.html#collection">Digital Collection</a></li>
+                    <li><a href="index.html#preservation">Preservation</a></li>
+                    <li><a href="index.html#about">About</a></li>
+                </ul>
+            </nav>
+        </header>
+        <main class="public-resource-page">
+            <div class="container">
+                <div class="public-resource-breadcrumb">
+                    <a href="index.html">Home</a>
+                    <span>/</span>
+                    <a href="index.html#collection">Digital Collection</a>
+                    <span>/</span>
+                    <span>Resource Details</span>
+                </div>
+                <section class="public-resource-card">
+                    <div class="public-resource-heading">
+                        <span class="public-resource-type" id="resource-type">
+                            Resource
+                        </span>
+                        <h1 id="resource-title">Loading resource...</h1>
+                        <p id="resource-description"></p>
+                    </div>
+                    <div class="public-resource-information">
+                        <h2>Resource Information</h2>
+                        <dl id="resource-metadata" class="public-resource-metadata">
+                        </dl>
+                    </div>
+                    <div class="public-resource-preservation">
+                        <h2>Preservation Information</h2>
+                        <p id="preservation-status"></p>
+                        <p id="preservation-notes"></p>
+                    </div>
+                    <div class="public-resource-actions">
+                        <a href="index.html#collection" class="btn btn-primary">
+                            Back to Collection
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </main>
+        <footer class="site-footer">
+            <div class="container footer-bottom">
+                <p>&copy; 2026 Future Memory Library. All rights reserved.</p>
+                <p>An academic digital preservation project.</p>
+            </div>
+        </footer>
+    </body>
+</html>

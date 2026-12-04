@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Future Memory Library</title>
+        <meta name="description" content="Preserving digital knowledge for future generations.">
+        <link rel="stylesheet" href="style.css"> 
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,700;1,9..144,400;1,9..144,700&family=Inter:ital,opsz,wght@400,14..32;400,14..32,700,14..32,400;1,14..32,700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <header class="site-header">
+            <nav class="nav container" aria-label="Main navigation">
+                <a class="logo" href="#home">
+                    <span class="logo-mark" aria-hidden="true"></span>
+                    <span class="logo-text">Future Memory Library</span>
+                </a>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#collection">Digital Collection</a></li>
+                    <li><a href="#preservation">Preservation</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="admin-login.html">Admin Login</a></li>
+                </ul>
+                <a class="nav-search" href="#site-search" aria-label="Go to search">
+                    <span class="search-icon" aria-hidden="true"></span>
+                </a>
+            </nav>
+        </header>
+        <main>
+            <section class="hero" id="home">
+                <div class="container hero-grid">
+                    <div class="hero-copy">
+                        <h1>Discover a World of Digital Knowledge</h1>
+                        <p class="lead">Explore a collection of digital books, documents, images, and other resources, with a focus on preserving knowledge for future generations.</p>
+                        <div class="hero-action">
+                            <a class="btn btn-primary" href="#collection">Explore Collection</a>
+                            <a class="text-link" href="#preservation">Discover Digital Preservation</a>
+                        </div>
+                    </div>
+                    <div class="archive-visual" aria-hidden="true">
+                        <div class="file-card file-back">
+                            <span class="file-tag">PDF</span>
+                            <i></i>
+                            <i></i>
+                        </div>
+                        <div class="file-card file-mid">
+                            <span class="file-tag">JPG</span>
+                            <i></i>
+                            <i></i>
+                        </div>
+                        <div class="file-card file-front">
+                            <span class="file-tag">Archive</span>
+                            <i></i>
+                            <i></i>
+                            <i class="short"></i>
+                            <span class="file-seal"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <section class="search-section" id="site-search">
+                <div class="container search-container">
+                    <h2>Search the Digital Collection</h2>
+                    <p>Find digital resources by title, topic, or resource type.</p>
+                    <form class="search-form" action="#" method="get">
+                        <label class="visually-hidden" for="library-search">Search digital resources</label>
+                        <input type="search" id="library-search" name="q" placeholder="search book, documents, images....">
+                        <button type="submit">Search</button>
+                    </form>
+                </div>
+            </section>
+            <section class="section" id="collection">
+                <div class="container">
+                    <header class="section-head">
+                        <h2>Explore the Digital Collection</h2>
+                        <p>Sample placeholder entries showing the kinds of digital materials a Preservation Library may hold. None are real preserved records.</p>
+                    </header>
+                    <div class="grid grid-3">
+                        <article class="card resource">
+                            <div class="icon-badge">PDF</div>
+                            <div class="meta">
+                                <span class="chip">Research</span>
+                            </div>
+                            <h3>Research Article</h3>
+                            <p>A sample scholarly paper about long-term access to digital resources.</p>
+                            <a class="text-link" href="research-article.html">View Details</a>
+                        </article>
+                        <article class="card resource">
+                            <div class="icon-badge">JPG</div>
+                            <div class="meta">
+                                <span class="chip">Images</span>
+                            </div>
+                            <h3>Historical Photograph</h3>
+                            <p>A placeholder scanned photograph with sample descriptive metadata.</p>
+                            <a class="text-link" href="historical-photograph.html">View Details</a>
+                        </article>
+                        <article class="card resource">
+                            <div class="icon-badge">DOCX</div>
+                            <div class="meta">
+                                <span class="chip">Documents</span>
+                            </div>
+                            <h3>Digital Document</h3>
+                            <p>A sample report showing how word-processed files can be documented.</p>
+                            <a class="text-link" href="digital-document.html">View Details</a>
+                        </article>
+                        <article class="card resource">
+                            <div class="icon-badge">HTML</div>
+                            <div class="meta">
+                                <span class="chip">Web</span>
+                            </div>
+                            <h3>Saved Web Page</h3>
+                            <p>An example of an archived web page captured at a single point in time.</p>
+                            <a class="text-link" href="saved-web-page.html">View Details</a>
+                        </article>
+                        <article class="card resource">
+                            <div class="icon-badge">MP3</div>
+                            <div class="meta">
+                                <span class="chip">Audio</span>
+                            </div>
+                            <h3>Audio Recording</h3>
+                            <p>A placeholder interview recording with sample format notes.</p>
+                            <a class="text-link" href="audio-recording.html">View Details</a>
+                        </article>
+                        <article class="card resource">
+                            <div class="icon-badge">MP4</div>
+                            <div class="meta">
+                                <span class="chip">Video</span>
+                            </div>
+                            <h3>Video Archive</h3>
+                            <p>A sample lecture recording used to illustrate video Preservation.</p>
+                            <a class="text-link" href="video-archive.html">View Details</a>
+                        </article>
+                    </div>
+                </div>
+            </section>
+            <section class="section section-tint" id="preservation">
+                <div class="container">
+                    <header class="section-head">
+                        <h2>Protecting Digital Knowledge</h2>
+                        <p>Four core practices of digital preservation. They are explained here as concepts; none are active in this prototype yet.</p>
+                    </header>
+                    <div class="grid grid-4">
+                        <article class="card feature">
+                            <h3>Digital Preservation</h3>
+                            <p>Keeping digital resources accessible and usable as technology changes over time.</p>
+                        </article>
+                        <article class="card feature">
+                            <h3>File Integrity</h3>
+                            <p>Checking whether stored files have changed since they were first saved.</p>
+                        </article>
+                        <article class="card feature">
+                            <h3>Backup &amp; Recovery</h3>
+                            <p>Keeping separate copies in different places to support recovery after a loss.</p>
+                        </article>
+                        <article class="card feature">
+                            <h3>Metadata &amp; Documentation</h3>
+                            <p>Recording essential information so a resource can be found, understood, and trusted</p>
+                        </article>
+                    </div>
+                </div>
+            </section>
+            <section class="section" id="dashboard">
+                <div class="container">
+                    <header class="section-head">
+                        <h2>Preservation overview</h2>
+                        <p>A static interface preview. Figures are illustrative sample data, not real counts.</p>
+                    </header>
+                    <div class="grid grid-4">
+                        <div class="card stat">
+                            <span class="stat-label">Digital Resources</span>
+                            <span class="stat-value">-</span>
+                            <span class="stat-note">Sample placeholder</span>
+                        </div>
+                        <div class="card stat">
+                            <span class="stat-label">File Formats</span>
+                            <span class="stat-value">-</span>
+                            <span class="stat-note">Sample placeholder</span>
+                        </div>
+                        <div class="card stat">
+                            <span class="stat-label">Backup Copies</span>
+                            <span class="stat-value">-</span>
+                            <span class="stat-note">Sample placeholder</span>
+                        </div>
+                        <div class="card stat">
+                            <span class="stat-label">Integrity Checks</span>
+                            <span class="stat-value">-</span>
+                            <span class="stat-note">Sample placeholder</span>
+                        </div>
+                    </div>    
+                        <div class="card status-panel">
+                            <h3>Sample preservation status</h3>
+                            <ul class="status-list">
+                                <li><span>Research Article</span>
+                                <span class="status status-ok">Preserved</span></li>
+                                <li><span>Saved Web Page</span>
+                                <span class="status status-review">Needs Review</span></li>
+                                <li><span>Audio Recording</span>
+                                <span class="status status-backup">Backup Available</span></li>
+                            </ul>
+                            <p class="caption">Static interface preview. Live status updates will be added in a later phase.</p>
+                        </div>
+                </div>
+            </section>
+            <section class="section section-tint" id="risks">
+                <div class="container">
+                    <header class="section-head">
+                        <h2>Digital Risk Awareness</h2>
+                        <p>Digital resources can become unusable in several quiet ways.</p>
+                    </header>
+                    <ul class="risk-list">
+                        <li><h3>Obsolete file formats</h3><p>Older formats may no longer open in current software.</p></li>
+                        <li><h3>Unsupported software and hardware</h3><p>Tools needed to read a file may stop being made or supported</p></li>
+                        <li><h3>Storage media degradation</h3><p>Disks, drives, and tapes wear out and can fail without warning.</p></li>
+                        <li><h3>Missing metadata</h3><p>Without context, a file may be hard to find, understand, or trust.</p></li>
+                        <li><h3>Accidental modification or corruption</h3><p>Small, unnoticed changes can damage a file's authenticity. </p></li>
+                    </ul>
+                </div>
+            </section>
+            <section class="section" id="future">
+                <div class="container">
+                    <header class="section-head">
+                        <h2>Will Today's Digital Knowledge Survive Tomorrow?</h2>
+                        <p>Good preservation practice improves the chance of long-term access. These stages are an illustration, not a prediction or a guarantee.</p>
+                    </header>
+                    <ol class="timeline">
+                        <li><h3>Create</h3><p>Make files in open, well-documented formats.</p></li>
+                        <li><h3>Preserve</h3><p>Store them safely with backups and metadata.</p></li>
+                        <li><h3>Verify</h3><p>Check regularly that files remain unchanged.</p></li>
+                        <li><h3>Migrate</h3><p>Move content to new formats as technology shifts.</p></li>
+                        <li><h3>Access in the future</h3><p>Future users can still open and trust the resource.</p></li>
+                    </ol>
+                </div>
+            </section>
+            <section class="section section-navy" id="about">
+                <div class="container about">
+                    <h2>About the Project</h2>
+                    <p>Future Memory Library is an educational prototype exploring the challenges of the Digital Dark Ages, the risk that digital information becomes unreadable over time. It highlights the role of libraries and information professionals in keeping digital knowledge accessible, authentic, and usable. </p>
+                </div>
+            </section>
+        </main>
+        <footer class="site-footer">
+            <div class="container footer-grid">
+                <div>
+                    <a class="logo logo-light" href="#home">
+                        <span class="logo-mark" aria-hidden="true"></span>
+                        <span class="logo-text">Future Memory Library</span>
+                    </a>
+            <p>Our mission is to help protect today's digital knowledge for the people of tomorrow.</p>
+                </div>
+            <ul class="footer-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#collection">Digital Collection</a></li>
+                <li><a href="#preservation">Preservation</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+            </div>
+            <div class="container footer-bottom">
+                <p>&copy; 2026 Future Memory Library. All rights reserved.</p>
+                <p>An academic digital preservation project.</p>
+            </div>
+        </footer>
+    </body>
+</html>

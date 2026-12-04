@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Admin Login | Future Memory Library</title>
+        <meta name="description" content="Secure administrator access to Future Memory Library.">
+        <link rel="stylesheet" href="admin-login.css">
+        <script src="admin-login.js" defer></script>
+    </head>
+    <body class="admin-login-body">
+        <main class="admin-login-page">
+            <section class="login-brand-section">
+                <a href="index.html" class="login-brand">
+                    <span class="login-brand-mark"></span>
+                    <span>Future Memory Library</span>
+                </a>
+                <div class="login-brand-content">
+                    <span class="login-eyebrow">PRESERVING DIGITAL HERITAGE</span>
+                    <h1>Protecting Knowledge.<br>Preserving the Future.</h1>
+                    <p>
+                        A dedicated space for managing, protecting,
+                        and preserving digital knowledge for future generations.
+                    </p>
+                </div>
+                <div class="login-brand-footer">
+                    DIGITAL PRESERVATION MANAGEMENT
+                </div>
+            </section>
+            <section class="login-form-section">
+                <div class="login-form-wrapper">
+                    <div class="login-form-heading">
+                        <span class="login-icon">✦</span>
+                        <p class="login-welcome">WELCOME BACK</p>
+                        <h2>Admin Portal</h2>
+                        <p class="login-description">
+                            Sign in to access your administration dashboard.
+                        </p>
+                    </div>
+                    <form class="admin-login-form" id="admin-login-form">
+                        <div class="login-input-group">
+                            <label for="admin-username">Username</label>
+                            <input
+                                type="text"
+                                id="admin-username"
+                                name="username"
+                                placeholder="Enter your username"
+                                autocomplete="username"
+                                required
+                            >
+                        </div>
+                        <div class="login-input-group">
+                            <label for="admin-password">Password</label>
+                            <div class="password-input-wrapper">
+                                <input
+                                    type="password"
+                                    id="admin-password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    autocomplete="current-password"
+                                    required
+                                >
+                                <button
+                                    type="button"
+                                    id="toggle-password"
+                                    class="toggle-password"
+                                    aria-label="Show password"
+                                >
+                                      Show
+                                </button>
+                            </div>
+                        </div>
+                        <p
+                            class="login-error"
+                            id="login-error"
+                            role="alert"
+                            aria-live="polite"
+                        ></p>
+                        <button type="submit" class="login-submit-button">
+                            Sign In
+                        </button>
+                    </form>
+                    <a href="index.html" class="back-to-website">
+                        ← Back to Main Website
+                    </a>
+                    <p class="login-security-note">
+                        Authorized administrators only
+                    </p>
+                </div>
+            </section>
+        </main>
+    </body>
+</html>

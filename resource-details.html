@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Resource Details | Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <link rel="stylesheet" href="admin2.css">
+        <script src="resource-details.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main content</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="admin.html" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html" aria-current="page">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div>
+                        <strong>Shaza Baher</strong>
+                        <span>Library Administrator</span>
+                    </div>
+                </div>
+            </aside>
+            <main class="main" id="main">
+                <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="admin.html">Admin</a></li>
+                                <li><a href="digital-resources.html">Digital Resources</a></li>
+                                <li aria-current="page">Resource Details</li>
+                            </ol>
+                        </nav>
+                        <h1>Resource Details</h1>
+                    </div>
+
+                    <div class="topbar-tools">
+                        <div class="topbar-profile">
+                            <div class="avatar">SB</div>
+                            <div class="profile-info">
+                                <strong>Shaza Baher</strong>
+                                <span>Administrator</span>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <section class="section resource-details-section">
+                    <div class="section-head">
+                        <div>
+                            <h2 id="resource-title">Loading resource...</h2>
+                            <p>Complete information about this digital resource.</p>
+                        </div>
+                        <a class="btn btn-outline" href="digital-resources.html">Back to Collection</a>
+                    </div>
+                    <div class="panel resource-details-panel" id="resource-details">
+                        <p class="details-loading">Loading resource information...</p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>

@@ -1,0 +1,286 @@
+
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Dashboard | Future Memory Library</title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Fraunces:wght@400;600;700&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+        <link rel="stylesheet" href="admin.css">
+        <link rel="stylesheet" href="admin2.css">
+        <script src="dashboard.js" defer></script>
+    </head>
+
+    <body>
+        <a class="skip-link" href="#main">Skip to main content</a>
+
+        <div class="layout">
+
+            <aside class="sidebar">
+                <a class="brand" href="admin.html">
+                    <span class="brand-mark" aria-hidden="true">
+                        <span></span><span></span><span></span>
+                    </span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin navigation">
+                    <ul>
+                        <li><a href="admin.html" aria-current="page">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="categories-formats.html">Categories &amp; Formats</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar">SB</span>
+                    <div>
+                        <strong>Shaza Baher</strong>
+                        <span>Library Administrator</span>
+                    </div>
+                </div>
+            </aside>
+            <div class="main">
+                <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="admin.html">Admin</a></li>
+                                <li aria-current="page">Dashboard</li>
+                            </ol>
+                        </nav>
+                        <h1>Dashboard</h1>
+                        <p class="topbar-subtitle">
+                            Your digital preservation workspace
+                        </p>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </header>
+                <main id="main">
+                    <section class="dashboard-welcome">
+                        <div>
+                            <span class="welcome-label">FUTURE MEMORY LIBRARY</span>
+                            <h2>Welcome back, Shaza</h2>
+                            <p>
+                                Manage your digital collection, monitor preservation
+                                activities, and keep digital knowledge accessible
+                                for future generations.
+                            </p>
+                            <a href="add-resources.html" class="dashboard-primary-btn">
+                                Add Your First Resource
+                            </a>
+                        </div>
+                        <div class="welcome-decoration" aria-hidden="true">
+                            <div class="decoration-line"></div>
+                            <div class="decoration-circle"></div>
+                            <span>Preserve</span>
+                            <span>Protect</span>
+                            <span>Access</span>
+                        </div>
+                    </section>
+                    <section class="dashboard-section">
+                        <div class="dashboard-section-heading">
+                            <div>
+                                <h2>Library Overview</h2>
+                                <p>A live summary of your library data.</p>
+                            </div>
+                        </div>
+                        <div class="dashboard-stats">
+                            <article class="dashboard-stat">
+                                <div class="dashboard-stat-icon resources-icon">01</div>
+                                <div>
+                                    <p>Total Resources</p>
+                                    <strong id="dashboard-total">0</strong>
+                                    <span>Records in your collection</span>
+                                </div>
+                            </article>
+                            <article class="dashboard-stat">
+                                <div class="dashboard-stat-icon verified-icon">02</div>
+                                <div>
+                                    <p>Verified Resources</p>
+                                    <strong id="dashboard-verified">0</strong>
+                                    <span>Integrity verified</span>
+                                </div>
+                            </article>
+                            <article class="dashboard-stat">
+                                <div class="dashboard-stat-icon review-icon">03</div>
+                                <div>
+                                    <p>Needs Review</p>
+                                    <strong id="dashboard-review">0</strong>
+                                    <span>Resources requiring attention</span>
+                                </div>
+                            </article>
+                            <article class="dashboard-stat">
+                                <div class="dashboard-stat-icon activity-icon">04</div>
+                                <div>
+                                    <p>Recorded Activities</p>
+                                    <strong id="dashboard-activities">0</strong>
+                                    <span>Administrative activities</span>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+                    <section class="dashboard-section">
+                        <div class="dashboard-section-heading">
+                            <div>
+                                <h2>Digital Collection</h2>
+                                <p>Your most recently added digital resources.</p>
+                            </div>
+                            <a href="digital-resources.html" class="dashboard-text-link">
+                                View All Resources →
+                            </a>
+                        </div>
+                        <div class="dashboard-panel">
+                            <div class="dashboard-table-wrap">
+                                <table class="dashboard-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Resource Title</th>
+                                            <th>Creator</th>
+                                            <th>Type</th>
+                                            <th>Format</th>
+                                            <th>Preservation Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dashboard-resources-body"></tbody>
+                                </table>
+                            </div>
+                            <div class="dashboard-empty" id="dashboard-resources-empty" hidden>
+                                <div class="empty-symbol">01</div>
+                                <h3>Your collection is ready to grow</h3>
+                                <p>
+                                    No digital resources have been added yet.
+                                    Start building your collection by adding your first resource.
+                                </p>
+                                <a href="add-resources.html" class="dashboard-secondary-btn">
+                                    Add New Resource
+                                </a>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="dashboard-two-columns dashboard-section">
+                        <article class="dashboard-panel preservation-card">
+                            <div class="dashboard-section-heading">
+                                <div>
+                                    <h2>Preservation Overview</h2>
+                                    <p>Current integrity status of your collection.</p>
+                                </div>
+                            </div>
+                            <div class="preservation-summary">
+                                <div class="preservation-number">
+                                    <strong id="dashboard-preservation-total">0</strong>
+                                    <span>Total resources</span>
+                                </div>
+                                <div class="preservation-item">
+                                    <span class="preservation-dot verified-dot"></span>
+                                    <span>Verified</span>
+                                    <strong id="dashboard-preservation-verified">0</strong>
+                                </div>
+                                <div class="preservation-item">
+                                    <span class="preservation-dot review-dot"></span>
+                                    <span>Needs Review</span>
+                                    <strong id="dashboard-preservation-review">0</strong>
+                                </div>
+                                <div class="preservation-item">
+                                    <span class="preservation-dot unchecked-dot"></span>
+                                    <span>Not Checked</span>
+                                    <strong id="dashboard-preservation-unchecked">0</strong>
+                                </div>
+                            </div>
+                            <a href="preservation-monitoring.html" class="dashboard-text-link">
+                                Open Preservation Monitoring →
+                            </a>
+                        </article>
+                        <article class="dashboard-panel quick-access-card">
+                            <div class="dashboard-section-heading">
+                                <div>
+                                    <h2>Quick Access</h2>
+                                    <p>Frequently used library tools.</p>
+                                </div>
+                            </div>
+                            <div class="quick-access-links">
+                                <a href="add-resources.html">
+                                    <span class="quick-access-number">01</span>
+                                    <span>
+                                        <strong>Add Resources</strong>
+                                        <small>Add new digital records</small>
+                                    </span>
+                                    <span class="quick-arrow">→</span>
+                                </a>
+                                <a href="metadata-management.html">
+                                    <span class="quick-access-number">02</span>
+                                    <span>
+                                        <strong>Metadata Management</strong>
+                                        <small>Manage descriptive information</small>
+                                    </span>
+                                    <span class="quick-arrow">→</span>
+                                </a>
+                                <a href="backup-recovery.html">
+                                    <span class="quick-access-number">03</span>
+                                    <span>
+                                        <strong>Backup &amp; Recovery</strong>
+                                        <small>Manage preservation copies</small>
+                                    </span>
+                                    <span class="quick-arrow">→</span>
+                                </a>
+                                <a href="activity-log.html">
+                                    <span class="quick-access-number">04</span>
+                                    <span>
+                                        <strong>Activity Log</strong>
+                                        <small>Review administrative actions</small>
+                                    </span>
+                                    <span class="quick-arrow">→</span>
+                                </a>
+                            </div>
+                        </article>
+                    </section>
+                    <section class="dashboard-section">
+                        <div class="dashboard-section-heading">
+                            <div>
+                                <h2>Recent Activities</h2>
+                                <p>Latest actions recorded in the system.</p>
+                            </div>
+                            <a href="activity-log.html" class="dashboard-text-link">
+                                View Activity Log →
+                            </a>
+                        </div>
+                        <div class="dashboard-panel">
+                            <div id="dashboard-activities-list" class="dashboard-activities"></div>
+                            <div class="dashboard-empty" id="dashboard-activities-empty" hidden>
+                                <div class="empty-symbol">02</div>
+                                <h3>No activities recorded yet</h3>
+                                <p>
+                                    Activities will appear here as you manage resources
+                                    and use the library administration tools.
+                                </p>
+                            </div>
+                        </div>
+                    </section>
+                </main>
+                <footer class="site-footer">
+                    <p>Future Memory Library · Preserving Digital Memory for Future Generations</p>
+                </footer>
+            </div>
+        </div>
+    </body>
+</html>

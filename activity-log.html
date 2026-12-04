@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Activity Log Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <script src="activity-log.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html"  aria-current="page">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Activity Log</li>
+                            </ol>
+                        </nav>
+                        <h1>Activity Log</h1>
+                        <p class="topbar-subtitle">
+                            Monitor and review administrative activities
+                        </p>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main id="main">
+                <section class="activity-page">
+                    <div class="activity-intro">
+                        <h2>System Activity Overview</h2>
+                        <p>Review the actions performed by library administrators to maintain transparency and track changes across the system.</p>
+                    </div>
+                    <div class="activity-stats">
+                        <article class="panel activity-stat">
+                            <p>Total Activities</p>
+                            <strong id="total-activities">0</strong>
+                            <span>Record activities</span>
+                        </article>
+                        <article class="panel activity-stat">
+                            <p>Successful Activities</p>
+                            <strong id="successful-activities">0</strong>
+                            <span>Completed successfully</span>
+                        </article>
+                        <article class="panel activity-stat">
+                            <p>Failed Activities</p>
+                            <strong id="failed-activities">0</strong>
+                            <span>Activities requiring attention</span>
+                        </article>
+                        <article class="panel activity-stat">
+                            <p>Active Administrators</p>
+                            <strong id="active-administrators">0</strong>
+                            <span>Administrators in the system</span>
+                        </article>
+                    </div>
+                    <section class="panel activity-records">
+                        <div class="activity-section-heading">
+                            <div>
+                                <h2>Recent Activities</h2>
+                                <p>A chronological record administrative actions.</p>
+                            </div>
+                        </div>
+                        <div class="activity-filters">
+                            <div class="activity-search">
+                                <label for="activity-search">Search Activities</label>
+                                <input type="search" id="activity-search" placeholder="Search by activity or resource...."> 
+                            </div>
+                            <div class="activity-filter">
+                                <label for="activity-type">Activity Type</label>
+                                <select id="activity-type">
+                                    <option value="">All Activities</option>
+                                    <option>Resource Added</option>
+                                    <option>Metadata Updated</option>
+                                    <option>Backup</option>
+                                    <option>Preservation Check</option>
+                                    <option>Authenticity Review</option>
+                                </select>
+                            </div>
+                            <div class="activity-filter">
+                                <label for="activity-status">Status</label>
+                                <select id="activity-status">
+                                    <option value="">All Statuses</option>
+                                    <option>Success</option>
+                                    <option>Failed</option>
+                                    <option>Pending</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="activity-table-wrap">
+                            <table class="activity-table">
+                                <thead>
+                                    <tr>
+                                        <th>Activity</th>
+                                        <th>User</th>
+                                        <th>Resource</th>
+                                        <th>Date &amp; Time</th>
+                                        <th>Status</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="activity-table-body">
+                                    <tr>
+                                        <td colspan="6">No activities recorded yet.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="activity-info">
+                        <h3>About Activity Log</h3>
+                        <p>The Activity Log provides a record of administrative operations, helping monitor changes, identify failed actions, and suppert accountability within the digital library.</p>
+                    </section>
+                </section>
+                <footer class="site-footer">
+                    <p>Future Memory Library Admin</p>
+                </footer>
+            </main>
+    </body>
+</html>

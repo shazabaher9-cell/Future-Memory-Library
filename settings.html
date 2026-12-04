@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Settings Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <script src="settings.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html" aria-current="page">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Settings</li>
+                            </ol>
+                        </nav>
+                        <h1>Library Settings</h1>
+                        <p class="topbar-subtitle">Configure your digital library and preservation environment</p>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main id="main" class="settings-page">
+                <section class="settings-intro">
+                    <div>
+                        <span class="settings-eyebrow">SYSTEM CONFIGURATION</span>
+                        <h2>Settings &amp; Preferences</h2>
+                        <p>Manage general information, metadata standards, preservation policies, storage preferences, and administrative options.</p>
+                    </div>
+                    <div class="settings-status">
+                        <span class="settings-status-dot"></span>
+                        <span>Configuration panel</span>
+                    </div>
+                </section>
+                <nav class="settings-nav" aria-label="settings sections">
+                    <a href="#library-info">Library Information</a>
+                    <a href="#language-settings">Language &amp; Region</a>
+                    <a href="#appearance-settings">Appearance</a>
+                    <a href="#metadata-settings">Metadata</a>
+                    <a href="#preservation-settings">Preservation</a>
+                    <a href="#storage-settings">Storage &amp; Backup</a>
+                    <a href="#user-settings">Users &amp; Access</a>
+                    <a href="#notification-settings">Notifications</a>
+                    <a href="#system-settings">System</a>
+                </nav>
+                <form id="settings-form">
+                    <section class="settings-section" id="library-info">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">01</span>
+                                <h2>Library Information</h2>
+                                <p>Basic identity and institutional information.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="library-name">Library Name</label>
+                                    <input type="text" id="library-name" data-setting="libraryName" value="Future Memory Library" required>
+                                    <span class="settings-hint">
+                                        The name displayed across the library administration system.
+                                    </span>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="library-email">Contact Email</label>
+                                    <input type="email" id="library-email" data-setting="libraryEmail" placeholder="library@example.com">
+                                </div>
+                                <div class="settings-field full">
+                                    <label for="library-description">Library Description</label>
+                                    <textarea id="library-description" data-setting="libraryDescription" rows="3">
+                                        A digital library dedicated to preserving digital resources for future generations.
+                                    </textarea>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="institution-name">Institution / Organization</label>
+                                    <input type="text" id="institution-name" data-setting="institutionName" placeholder="Institution name">
+                                </div>
+                                <div class="settings-field">
+                                    <label for="library-website">Website</label>
+                                    <input type="url" id="library-website" data-setting="libraryWebsite" placeholder="https://example.com">
+                                </div>
+                                <div class="settings-field">
+                                    <label for="library-id">Library Identifier</label>
+                                    <input type="text" id="library-id" data-setting="libraryId" value="FML-2026">
+                                    <span class="settings-hint">Internal identifier used to distinguish this library</span>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="admin-name">Primary Administrator</label>
+                                    <input type="text" id="admin-name" data-setting="adminName" value="Shaza Baher">
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="language-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">02</span>
+                                <h2>Language &amp; Regional Settings</h2>
+                                <p>Set the default language and regional display preferences</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="interface-language">Interface Language</label>
+                                    <select id="interface-language" data-setting="interfaceLanguage">
+                                        <option value="en">English</option>
+                                        <option value="ar">Arabic</option>
+                                    </select>
+                                    <span class="settings-hint">
+                                        Controls the language preference saved for the interface.
+                                    </span>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="resource-language">Default Resource Language</label>
+                                    <select id="resource-language" data-setting="resourceLanguage">
+                                        <option value="en">English</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="both">Arabic &amp; English</option>
+                                        <option value="other">Other / Multiple language</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="date-format">Date Format</label>
+                                    <select id="date-format" data-setting="dateFormat">
+                                        <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                                        <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+                                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="time-zone">Time Zone</label>
+                                    <select id="time-zone" data-setting="timeZone">
+                                        <option value="Africa/Cairo">Africa / Cairo</option>
+                                        <option value="UTC">UTC</option>
+                                        <option value="Europe/London">Europe / London</option>
+                                        <option value="Asia/Dubai">Adia / Dubai</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="appearance-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">03</span>
+                                <h2>Appearance Settings</h2>
+                                <p>Customize the visual preservation of the administration interface.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="theme-mode">Interface Theme</label>
+                                    <select id="theme-mode" data-setting="themeMode">
+                                        <option value="light">Light</option>
+                                        <option value="dark">Dark</option>
+                                        <option value="system">Use browser preference</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="accent-color">Accent Color</label>
+                                    <select id="accent-color" data-setting="accentColor">
+                                        <option value="turquoise">Turquoise</option>
+                                        <option value="blue">Navy Blue</option>
+                                        <option value="green">Forest Green</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="display-density">Display Density</label>
+                                    <select id="display-density" data-setting="displayDensity">
+                                        <option value="comfortable">Comfortable</option>
+                                        <option value="compact">Compact</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="default-view">Default Resource View</label>
+                                    <select id="default-view" data-setting="defaultView">
+                                        <option value="grid">Grid View</option>
+                                        <option value="list">List View</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Show descriptive labels</strong>
+                                    <p>Display text labels alongside interface controls.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="showLabels" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Enable accessability contrast</strong>
+                                    <p>Use stronger contrast for interface elements.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="highContrast">
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="metadata-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">04</span>
+                                <h2>Metadata &amp; Cataloging</h2>
+                                <p>Define descriptive standards and cataloging preferences.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="metadata-standard">Metadata Standard</label>
+                                    <select id="metadata-standard" data-setting="metadataStandard">
+                                        <option value="diblin-core">Dublin Core</option>
+                                        <option value="mods">MODS</option>
+                                        <option value="marc21">MARC 21</option>
+                                        <option value="custom">Custom Metadata Schema</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="metadata-language">Metadata Language</label>
+                                    <select id="metadata-language" data-setting="metadataLanguage">
+                                        <option value="en">English</option>
+                                        <option value="ar">Arabic</option>
+                                        <option value="both">Arabic &amp; English</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="identifier-prefix">Resource Identifier Prefix</label>
+                                    <input type="text" id="identifier-prefix" data-setting="identifierPrefix" value="FML">
+                                </div>
+                                <div class="settings-field">
+                                    <label for="cataloging-status">Default Record Status</label>
+                                    <select id="cataloging-status" data-setting="catalogingStatus">
+                                        <option value="draft">Draft</option>
+                                        <option value="under-review">Under Review</option>
+                                        <option value="published">Published</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Require essential metadata fields</strong>
+                                    <p>Require core descriptive information before a record is marked complete.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="requireEssentialMetadata" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Enable authority control review</strong>
+                                    <p>Flag names and subjects that may need authority verification.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="authorityControl">
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="preservation-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">05</span>
+                                <h2>Digital Preservation</h2>
+                                <p>Configure preservation monitoring and file integrity preferences.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="checksum-algorithm">Checksum Algorithm</label>
+                                    <select id="checksum-algorithm" data-setting="checksumAlgorithm">
+                                        <option value="sha256">SHA-256</option>
+                                        <option value="sha512">SHA-512</option>
+                                        <option value="md5">MD5 (legacy comparison only)</option>
+                                        <span class="settings-hint">SHA-256 is selected as the default integrity-checking option.</span>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="integrity-frequency">Integrity Check Frequency</label>
+                                    <select id="integrity-frequency" data-setting="integrityFrequency">
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="quarterly">Quarterly</option>
+                                        <option value="manual">Manual</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="preservation-format">Preferred Preservation Format</label>
+                                    <select id="preservation-format" data-setting="preservationFormat">
+                                        <option value="pdf-a">PDF/A</option>
+                                        <option value="tiff">TIFF</option>
+                                        <option value="wav">WAV</option>
+                                        <option value="mkv">MKV</option>
+                                        <option value="original">Keep Original Format</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="format-review">Format Risk Review</label>
+                                    <select id="format-review" data-setting="formatReview">
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="quarterly">Quarterly</option>
+                                        <option value="manual">Manual</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Enable file integrity monitoring</strong>
+                                    <p>Include file integrity checks in the preservation workflow.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="integrityMonitoring" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Flag obsolete file formats</strong>
+                                    <p>Mark formats that may require preservation review.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="obsoleteFormatAlerts" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Preserve original files</strong>
+                                    <p>Keep the original submitted file when preservation copies are created.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="preserveOriginals" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="storage-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">06</span>
+                                <h2>Storage &amp; Backup</h2>
+                                <p>Set storage preferences and backup policy options.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="storage-location">Storage Location</label>
+                                    <select id="storage-location" data-setting="storageLocation">
+                                        <option value="local">Local Storage</option>
+                                        <option value="institutional">Institutional Server</option>
+                                        <option value="cloud">Cloud Storage</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="backup-frequency">Backup Frequency</label>
+                                    <select id="backup-frequency" data-setting="backupFrequency">
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly">Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                        <option value="manual">Manual</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="backup-copies">Required Backup Copies</label>
+                                    <select id="backup-copies" data-setting="backupCopies">
+                                        <option value="2">2 Copies</option>
+                                        <option value="3">3 Copies</option>
+                                        <option value="4">4 Copies</option>
+                                        <option value="5">5 Copies</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="retention-period">Backup Retention Period</label>
+                                    <select id="retention-period" data-setting="retentionPeriod">
+                                        <option value="30">30 days</option>
+                                        <option value="90">90 days</option>
+                                        <option value="180">180 days</option>
+                                        <option value="360">1 year</option>
+                                        <option value="permanent">Long-term retention</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Verify backup integrity</strong>
+                                    <p>Include verification as part of the backup policy.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="verifyBackups" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Keep geographically separate copies</strong>
+                                    <p>Prefer backup copies stored in separate physical locations.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="separate-Copies" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="user-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">07</span>
+                                <h2>Users &amp; Access Control</h2>
+                                <p>Define the roles used to organize administrative access.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="default-role">Default New User Role</label>
+                                    <select id="default-role" data-setting="defaultRole">
+                                        <option value="viewer">Viewer</option>
+                                        <option value="cataloger">Cataloger</option>
+                                        <option value="preservation">Preservation Staff</option>
+                                        <option value="administrator">Administrator</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="session-timeout">Session Timeout</label>
+                                    <select id="session-timeout" data-setting="sessionTimeout">
+                                        <option value="15">15 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="60">60 minutes</option>
+                                        <option value="120">120 minutes</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Require administrator approval for new accounts</strong>
+                                    <p>New account requests must be reviewed before access is granted.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="approveAccounts" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Enable audit logging</strong>
+                                    <p>Record administrative actions for later review.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="auditLogging" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="notification-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">08</span>
+                                <h2>Notifications</h2>
+                                <p>Choose which system events should ne highlighted.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Backup failure alerts</strong>
+                                    <p>Notify administrators when a backup is reported as unsuccessful.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="backupAlerts" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Integrity check alerts</strong>
+                                    <p>Highlight failed or incomplete file integrity checks.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="integrityAlerts" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>obsolete format alerts</strong>
+                                    <p>Highlight file format that may need preservation review.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="formatAlerts" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Metadata review reminders</strong>
+                                    <p>Highlight records with incomplete or missing metadata.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="metadataAlerts" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>System maintenance notices</strong>
+                                    <p>Display reminders about planned maintenance activities.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="maintenanceAlerts" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-section" id="system-settings">
+                        <div class="settings-section-heading">
+                            <div>
+                                <span class="settings-section-number">09</span>
+                                <h2>System Preferences</h2>
+                                <p>General system behavior and Configuration management.</p>
+                            </div>
+                        </div>
+                        <div class="settings-card">
+                            <div class="settings-grid">
+                                <div class="settings-field">
+                                    <label for="default-records">Records Per Page</label>
+                                    <select id="default-records" data-setting="defaultRecords">
+                                        <option value="10">10 records</option>
+                                        <option value="20">20 records</option>
+                                        <option value="50">50 records</option>
+                                        <option value="100">100 records</option>
+                                    </select>
+                                </div>
+                                <div class="settings-field">
+                                    <label for="system-environment">System Environment</label>
+                                    <input type="text" id="system-environment" value="Development" readonly>
+                                    <span class="settings-hint">Current front-end development environment.</span>
+                                </div>
+                            </div>
+                            <div class="settings-divider"></div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Enable maintenance mode</strong>
+                                    <p>Save this preference for a future maintenance-mode feature.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="maintenanceMode">
+                                    <span></span>
+                                </label>
+                            </div>
+                            <div class="settings-option">
+                                <div>
+                                    <strong>Confirm before resetting settings</strong>
+                                    <p>Ask for confirmation before restoring default preferences.</p>
+                                </div>
+                                <label class="settings-switch">
+                                    <input type="checkbox" data-setting="confirmReset" checked>
+                                    <span></span>
+                                </label>
+                            </div>
+                        </div>
+                    </section>
+                    <section class="settings-actions" aria-label="Settings actions">
+                        <div class="settings-actions-info">
+                            <strong>Manage your Configuration</strong>
+                            <p id="settings-last-saved">No changes saved in this session.</p>
+                        </div>
+                        <div class="settings-buttons">
+                            <button type="button" class="settings-button settings-reset" id="reset-settings">Reset to Defaults</button>
+                            <button type="submit" class="settings-button settings-save">Save Changes</button>
+                        </div>
+                    </section>
+                </form>
+            </main>
+        </div>
+    </body>
+</html>            

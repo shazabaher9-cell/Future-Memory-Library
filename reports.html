@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Reports & Analytics Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <script src="reports.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html" aria-current="page">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Reports</li>
+                            </ol>
+                        </nav>
+                        <h1>Reports &amp; Analytics</h1>
+                        <p class="topbar-subtitle">Monitor your digital collection and preservation preformance</p>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main id="main" class="reports-page">
+                <section class="reports-intro">
+                    <div>
+                        <span class="reports-eyebrow">LIBRARY PREFORMANCE</span>
+                        <h2>Reports Overview</h2>
+                        <p>
+                            An overview of digital resources, file formats,
+                            metadata quality, and digital preservation activities.
+                        </p>
+                    </div>
+                    <span class="reports-data-label">Demonstration Data</span>
+                </section>
+                <section class="reports-controls" aria-label="Report controls">
+                    <div class="reports-filter">
+                        <label for="report-period">Reporting Period</label>
+                        <select id="report-period">
+                            <option value="all">All Time</option>
+                            <option value="month">Last 30 Days</option>
+                            <option value="quarter">Last 3 Months</option>
+                            <option value="year">Last 12 Months</option>
+                        </select>
+                    </div>
+                    <div class="reports-actions">
+                        <button type="button" id="export-report">Export CSV</button>
+                        <button type="button" id="print-report">Print Report</button>
+                    </div>
+                </section>
+                <section class="report-section" aria-labelledby="summary-title">
+                    <div class="report-section-heading">
+                        <h2 id="summary-title">Collection Summary</h2>
+                        <p>Key statistics for the digital collection.</p>
+                    </div>
+                    <div class="report-stats">
+                        <article class="report-stat-card">
+                            <span class="report-stat-label">Total Digital Resources</span>
+                            <strong class="report-stat-value" id="total-resources">20</strong>
+                            <span class="report-stat-note">Resources in the collection</span>
+                        </article>
+                        <article class="report-stat-card">
+                            <span class="report-stat-label">File Formats</span>
+                            <strong class="report-stat-value" id="total-formats">6</strong>
+                            <span class="report-stat-note">Different file formats</span>
+                        </article>
+                        <article class="report-stat-card">
+                            <span class="report-stat-label">Verified Resources</span>
+                            <strong class="report-stat-value" id="verified-resources">15</strong>
+                            <span class="report-stat-note">Integrity checks completed</span>
+                        </article>
+                        <article class="report-stat-card">
+                            <span class="report-stat-label">Metadata Incomplete</span>
+                            <strong class="report-stat-value" id="incomplete-metadata">4</strong>
+                            <span class="report-stat-note">Records requiring attention</span>
+                        </article>
+                    </div>
+                </section>
+                <section class="report-section" id="collection-report">
+                    <div class="report-section-heading">
+                        <h2>Digital Collection Report</h2>
+                        <p>Distribution of digital resources by file format.</p>
+                    </div>
+                    <div class="report-panel">
+                        <div class="report-panel-heading">
+                            <h3>Resources by File Format</h3>
+                            <span>20 Resources</span>
+                        </div>
+                        <div id="format-chart" class="report-chart" aria-label="Chart showing digital resources by file format"></div>
+                    </div>
+                </section>
+                <section class="report-section" id="preservation-report">
+                    <div class="report-section-heading">
+                        <h2>Digital Preservation Report</h2>
+                        <p>Distribution of digital resources by file format.</p>
+                    </div>
+                    <div class="report-grid">
+                        <div class="report-panel">
+                            <div class="report-panel-heading">
+                                <h3>Integrity Status</h3>
+                            </div>
+                        <div id="integrity-chart" class="report-chart" aria-label="Chart showing integrity status"></div>
+                    </div>
+                    <div class="report-panel">
+                        <div class="report-panel-heading">
+                            <h3>Preservation Summary</h3>
+                        </div>
+                        <div class="report-details">
+                            <div class="report-detail-row">
+                                <span>Verified Resources</span>
+                                <strong>15</strong>
+                            </div>
+                            <div class="report-detail-row">
+                                <span>Requires Review</span>
+                                <strong>3</strong>
+                            </div>
+                            <div class="report-detail-row">
+                                <span>Not Yet Checked</span>
+                                <strong>2</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="report-section" id="metadata-report">
+                    <div class="report-section-heading">
+                        <h2>Metadata Quality Report</h2>
+                        <p> Overview of metadata completeness across the collection.</p>
+                    </div>
+                    <div class="report-panel">
+                        <div class="report-panel-heading">
+                            <h3>Metadata Completion</h3>
+                            <span>20 Records</span>
+                        </div>
+                        <div id="metadata-chart" class="report-chart" aria-label="Chart showing metadata completion"></div>
+                    </div>
+                </section>
+                <section class="report-section" id="backup-report">
+                    <div class="report-section-heading">
+                        <h2>Backup &amp; Recovery Report</h2>
+                        <p> Overview of backup requirements and storage policies.</p>
+                    </div>
+                    <div class="report-panel">
+                        <div class="report-panel-heading">
+                            <h3>Backup Policy</h3>
+                        </div>
+                        <div class="report-details">
+                            <div class="report-detail-row">
+                                <span>Total Digital Resources</span>
+                                <strong>20</strong>
+                            </div>
+                            <div class="report-detail-row">
+                                <span>Required Copies Per Resource</span>
+                                <strong>3</strong>
+                            </div>
+                            <div class="report-detail-row">
+                                <span>Target Backup Copies</span>
+                                <strong>60</strong>
+                            </div>
+                            <div class="report-detail-row">
+                                <span>Backup Frequency</span>
+                                <strong>Daily</strong>
+                            </div>
+                        </div>
+                        <p class="report-notice">
+                            Target backup copies represent the configured policy.
+                            They do not confirm that 60 physical backup copies exist.
+                        </p>
+                    </div>
+                </section>
+                <section class="report-section" id="activity-report">
+                    <div class="report-section-heading">
+                        <h2>Administrative Activity</h2>
+                        <p>A summary of administrative activity records.</p>
+                    </div>
+                    <div class="report-panel">
+                        <div class="report-panel-heading">
+                            <h3>Activity Summary</h3>
+                        </div>
+                        <p class="report-empty">
+                            Activity statistics will appear here when administrative
+                            activity records are connected.
+                        </p>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>                    

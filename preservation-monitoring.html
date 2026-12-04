@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Preservation Monitoring Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <link rel="stylesheet" href="admin2.css">
+        <script src="preservation-monitoring.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html" aria-current="page">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Preservation Monitoring</li>
+                            </ol>
+                        </nav>
+                        <h1>Preservation Monitoring</h1>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <section class="preservation-intro">
+                <div>
+                    <h2>Monitor the integrity of your digital collection</h2>
+                    <p>Calculate SHA-256 checksums, verify stored files, and keep a history of preservation reviews.</p>
+                </div>
+                <div class="preservation-algorithm">SHA-256</div>
+            </section>
+            <section class="preservation-section">
+                <div class="preservation-section-heading">
+                    <div>
+                        <h2>Preservation Overview</h2>
+                        <p>Current status of resources saved in the library</p>
+                    </div>
+                </div>
+                <div class="preservation-stats">
+                    <article class="preservation-stat-card">
+                        <span>Total Resources</span>
+                        <strong class="pres-review">0</strong>
+                    </article>
+                    <article class="preservation-stat-card">
+                        <span>Verified Files</span>
+                        <strong id="pres-verified">0</strong>
+                    </article>
+                    <article class="preservation-stat-card">
+                        <span>Needs Review</span>
+                        <strong class="pres-review">0</strong>
+                    </article>
+                    <article class="preservation-stat-card">
+                        <span>Not Checked</span>
+                        <strong class="pres-unchecked">0</strong>
+                    </article>
+                </div>
+            </section>
+            <section class="preservation-section">
+                <div class="preservation-section-heading preservation-heading-responsive">
+                    <div>
+                        <h2>Preservation Records</h2>
+                        <p>Select a resource to calculate or verify its checksum.</p>
+                    </div>
+                    <input type="search" id="preservation-search" class="preservation-search" placeholder="search by title, creator, or format....." aria-label="Search resources">
+                </div>
+                <div class="preservation-table-wrap">
+                    <table class="preservation-table">
+                        <thead>
+                            <tr>
+                                <th>Resource</th>
+                                <th>Format</th>
+                                <th>Checksum</th>
+                                <th>Integrity Status</th>
+                                <th>Last Checked</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preservation-table-body"></tbody>
+                    </table>
+                    <div id="preservation-empty" class="preservation-empty" hidden>
+                        No resources found. Add resources from the digital Resources page first.
+                    </div>
+                </div>
+            </section>
+            <section class="preservation-section" id="preservation-workspace">
+                <div class="preservation-section-heading">
+                    <div>
+                        <h2>Integrity Check</h2>
+                        <p>Choose a resource, provide its digital file, and run a SHA-256 check.</p>
+                    </div>
+                </div>
+                <div class="preservation-workspace">
+                    <div class="preservation-resource-details">
+                        <div class="preservation-detail-row">
+                            <span>Selected Resource</span>
+                            <strong id="pres-selected-title">No resource selected</strong>
+                        </div>
+                        <div class="preservation-detail-row">
+                            <span>Creator</span>
+                            <strong id="pres-selected-creator">-</strong>
+                        </div>
+                        <div class="preservation-detail-row">
+                            <span>File Format</span>
+                            <strong id="pres-selected-format">-</strong>
+                        </div>
+                        <div class="preservation-detail-row">
+                            <span>Saved Checksum</span>
+                            <strong id="pres-saved-checksum">Not available</strong>
+                        </div>
+                        <div class="preservation-detail-row">
+                            <span>Integrity Status</span>
+                            <strong id="pres-selected-status">Not Checked</strong>
+                        </div>
+                    </div>
+                    <div class="preservation-check-panel">
+                        <label for="pres-file">Digital Files</label>
+                        <input type="file" id="pres-file" class="preservation-file-input">
+                        <p class="preservation-help">For the first check, select the original file to create and save its checksum. Later, you can verify the saved file or select another copy.</p>
+                        <div class="preservation-button-row">
+                            <button type="button" id="pres-create-checksum" class="preservation-button preservation-button-primary" disabled>Create Initial Checksum</button>
+                            <button type="button" id="pres-verify-checksum" class="preservation-button preservation-button-primary" disabled>Verify Integrity</button>
+                        </div>
+                        <p id="preservation-message" class="preservation-message" role="status" aria-live="polite"></p>
+                    </div>
+                </div>
+                <div class="preservation-checksum-output">
+                    <span>Latest Calculated SHA-256</span>
+                    <code id="pres-current-checksum">No checksum calculated yet</code>
+                </div>
+            </section>
+            <section class="preservation-section">
+                <div class="preservation-section-heading">
+                    <div>
+                        <h2>Preservation Review History</h2>
+                        <p>Previous checksum creation and integrity verification events.</p>
+                    </div>
+                </div>
+                <div class="preservation-table-wrap">
+                    <table class="preservation-table">
+                        <thead>
+                            <tr>
+                                <th>Date &amp; Time</th>
+                                <th>Resource</th>
+                                <th>Action</th>
+                                <th>Result</th>
+                                <th>Checksum</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preservation-history-body"></tbody>
+                    </table>
+                    <div id="preservation-history-empty" class="preservation-empty">No preservation reviews have been recorded yet.</div>
+                </div>
+            </section>
+            <section class="preservation-info">
+                <h2>Why Checksum Verification Matters</h2>
+                <p>A SHA-256 checksum is a digital fingerprint calculated from a file's contents. Comparing a new checksum with the originally recorded value helps detect whether the file has changed since the baseline was created.</p>
+                <p><strong>Important:</strong> A matching checksum confirms content consistency with the saved baseline. It does not, by itself, prove the file's authorship, origin, or authenticity.</p>
+            </section>
+        </div>
+    </body>
+</html>

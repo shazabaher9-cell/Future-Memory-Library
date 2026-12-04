@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Authenticity & Provenance Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <link rel="stylesheet" href="admin2.css">
+        <script src="authenticity-provenance.js" defer></script>
+    </head>
+    <body>
+        <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="admin.html">
+                <span class="brand-mark">FM</span>
+                <span class="brand-name">Future Memory Library</span>
+            </a>
+            <nav class="nav" aria-label="Admin navigation">
+                <ul>
+                    <li>
+                        <a href="admin.html">Dashboard</a>
+                    </li>
+                    <li>
+                        <a href="digital-resources.html">Digital Resources</a>
+                    </li>
+                    <li>
+                        <a href="add-resources.html">Add New Resources</a>
+                    </li>
+                    <li>
+                        <a href="preservation-monitoring.html">Preservation Monitoring</a>
+                    </li>
+                    <li>
+                        <a href="metadata-management.html">Metadata Management</a>
+                    </li>
+                    <li><a href="hash-management.html">Hash Management</a></li>
+                    <li>
+                        <a href="backup-recovery.html">Backup & Recovery</a>
+                    </li>
+                    <li>
+                        <a href="authenticity-provenance.html" aria-current="page">Authenticity & Provenance</a>
+                    </li>
+                    <li>
+                        <a href="activity-log.html">Activity Log</a>
+                    </li>
+                    <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                    <li>
+                        <a href="reports.html">Reports</a>
+                    </li>
+                    <li>
+                        <a href="settings.html">Settings</a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="admin-profile">
+                <div class="avatar">SB</div>
+                <div>
+                    <strong>Shaza Baher</strong>
+                    <span>Library Administrator</span>
+                </div>
+            </div>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">
+                        Admin / Authenticity & Provenance
+                    </p>
+                    <h1 class="topbar-heading">
+                        Authenticity & Provenance
+                    </h1>
+                    <p class="topbar-subtitle">
+                        Track the origin, history, and authenticity of digital resources.
+                    </p>
+                </div>
+                <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main id="main" class="auth-page">
+                <section class="auth-page-header">
+                    <div>
+                        <span class="auth-eyebrow">DIGITAL TRUST & PRESERVATION</span>
+                        <h2>Authenticity & Provenance Center</h2>
+                        <p>Monitor resource authenticity and maintain records of origin, acquisition, and preservation history.</p>
+                    </div>
+                </section>
+                <section class="auth-overview">
+                    <article class="auth-stat-card">
+                        <span class="auth-stat-label">Total Resources</span>
+                        <strong class="auth-stat-number" id="auth-total">0</strong>
+                        <p>Resources in the library</p>
+                    </article>
+                    <article class="auth-stat-card">
+                        <span class="auth-stat-label">Verified Resources</span>
+                        <strong class="auth-stat-number" id="auth-verified">0</strong>
+                        <p>Resources reviewed and verified</p>
+                    </article>
+                    <article class="auth-stat-card">
+                        <span class="auth-stat-label">Pending Verification</span>
+                        <strong class="auth-stat-number" id="auth-pending">0</strong>
+                        <p>Resources awaiting review</p>
+                    </article>
+                </section>
+                <section class="auth-section">
+                    <div class="auth-section-heading">
+                        <div>
+                            <h2>Resource Authenticity</h2>
+                            <p>Review authenticity status for digital resources.</p>
+                        </div>
+                        <span class="auth-section-tag" id="auth-resource-count">0 Resources</span>
+                    </div>
+                    <div class="auth-table-wrapper">
+                        <table class="auth-table">
+                            <thead>
+                                <tr>
+                                    <th>Resource</th>
+                                    <th>Format</th>
+                                    <th>Verification Status</th>
+                                    <th>Provenance</th>
+                                </tr>
+                            </thead>
+                            <tbody id="auth-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="auth-section">
+                    <div class="auth-section-heading">
+                        <div>
+                            <h2>Provenance Record</h2>
+                            <p>Origin and acquisition information for the selected resource.</p>
+                        </div>
+                        <span class="auth-record-label">Research Article</span>
+                    </div>
+                    <div class="provenance-record">
+                        <div class="provenance-record-header">
+                            <div>
+                                <span class="auth-eyebrow">RESOURCE DETAILS</span>
+                                <h3>Research Article</h3>
+                                <p>
+                                    Digital resource Identifier:
+                                    <strong>FML-RA-001</strong>
+                                </p>
+                            </div>
+                            <span class="auth-status status-verified">Verified</span>
+                        </div>
+                        <div class="provenance-details-grid">
+                            <div class="provenance-details">
+                                <span>Original Creator</span>
+                                <strong>Dr. Ahmed Hassan</strong>
+                            </div>
+                            <div class="provenance-details">
+                                <span>Source Institution</span>
+                                <strong>University Research Center</strong>
+                            </div>
+                            <div class="provenance-details">
+                                <span>Date Created</span>
+                                <strong>March 08, 2026</strong>
+                            </div>
+                            <div class="provenance-details">
+                                <span>Date Acquired</span>
+                                <strong>March 12, 2026</strong>
+                            </div>
+                            <div class="provenance-details">
+                                <span>Digitization Date</span>
+                                <strong>March 14, 2026</strong>
+                            </div>
+                            <div class="provenance-details">
+                                <span>Original Format</span>
+                                <strong>PDF</strong>
+                            </div>
+                            <div class="provenance-details">
+                                <span>Preservation Format</span>
+                                <strong>PDF/A</strong>
+                            </div>
+                            <div class="provenance-details">
+                                <span>Acquisition Method</span>
+                                <strong>Institutional Deposit</strong>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <section class="auth-section">
+                    <div class="auth-section-heading">
+                        <div>
+                            <h2>Provenance Timeline</h2>
+                            <p>
+                                Redcorded history of the selected digital resource.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="provenance-timeline">
+                        <article class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-date">March 08, 2026</span>
+                                <h3>Resource Created</h3>
+                                <p>The research article was created by its original auther.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-date">March 12, 2026</span>
+                                <h3>Resource Acquired</h3>
+                                <p>The article was received by Future Memory Library through Institutional deposit.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-date">March 14, 2026</span>
+                                <h3>Digital Preservation</h3>
+                                <p>A preservation copy in PDF/A format was recorded for long-term accessibility.</p>
+                            </div>
+                        </article>
+                        <article class="timeline-item">
+                            <div class="timeline-marker"></div>
+                            <div class="timeline-content">
+                                <span class="timeline-date">March 16, 2026</span>
+                                <h3>Authenticity Review</h3>
+                                <p>An example verification record was added to the resource history.</p>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    </body>
+</html>

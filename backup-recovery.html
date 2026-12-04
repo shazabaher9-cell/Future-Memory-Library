@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Backup & Recovery Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <link rel="stylesheet" href="admin2.css">
+        <script src="backup-recovery.js" defer></script>
+    </head>
+    <body>
+       <div class="layout">
+        <aside class="sidebar">
+            <a class="brand" href="admin.html">
+                <span class="brand-mark">FM</span>
+                <span class="brand-name">Future Memory Library</span>
+            </a>
+            <nav class="nav" aria-label="Admin navigation">
+                <ul>
+                    <li>
+                        <a href="admin.html">Dashboard</a>
+                    </li>
+                    <li>
+                        <a href="digital-resources.html">Digital Resources</a>
+                    </li>
+                    <li>
+                        <a href="add-resources.html">Add New Resources</a>
+                    </li>
+                    <li>
+                        <a href="preservation-monitoring.html">Preservation Monitoring</a>
+                    </li>
+                    <li>
+                        <a href="metadata-management.html">Metadata Management</a>
+                    </li>
+                    <li><a href="hash-management.html">Hash Management</a></li>
+                    <li>
+                        <a href="backup-recovery.html" aria-current="page">Backup & Recovery</a>
+                    </li>
+                    <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                    <li><a href="activity-log.html">Activity Log</a></li>
+                    <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                    <li>
+                        <a href="reports.html">Reports</a>
+                    </li>
+                    <li>
+                        <a href="settings.html">Settings</a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="admin-profile">
+                <div class="avatar">SB</div>
+                <div>
+                    <strong>Shaza Baher</strong>
+                    <span>Library Administrator</span>
+                </div>
+            </div>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <div>
+                    <p class="breadcrumb">
+                        Admin / Backup & Recovery
+                    </p>
+                    <h1 class="topbar-heading">
+                        Backup & Recovery
+                    </h1>
+                    <p class="topbar-subtitle">
+                        Manage backup locations and digital resource recovery.
+                    </p>
+                </div>
+                <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main id="main" class="backup-page">
+                <section class="backup-page-header">
+                    <div>
+                        <span class="backup-eyebrow">DIGITAL PRESERVATION</span>
+                        <h2>Backup & Recovery Center</h2>
+                        <p>
+                            Monitor backup locations and support the recovery of preserved digital resources.
+                        </p>
+                    </div>
+                </section>
+                <section class="backup-overview" aria-label="Backup overview">
+                    <article class="backup-stat-card">
+                        <span class="backup-stat-label">Backup Locations</span>
+                        <strong class="backup-stat-number">3</strong>
+                        <p>Configured backup locations</p>
+                    </article>
+                    <article class="backup-stat-card">
+                        <span class="backup-stat-label">Protected Resources</span>
+                        <strong class="backup-stat-number">0</strong>
+                        <p>Resources included in backups</p>
+                    </article>
+                    <article class="backup-stat-card">
+                        <span class="backup-stat-label">Latest Backup</span>
+                        <strong class="backup-stat-number">Not yet</strong>
+                        <p>Most recent backup date</p>
+                    </article>
+                </section>
+                <section class="backup-section">
+                    <div class="backup-section-heading">
+                        <div>
+                            <h2>Backup Locations</h2>
+                            <p>Different storage locations help reduce the risk of losing digital resources.</p>
+                        </div>
+                        <span class="backup-section-tag">3 Locations</span>
+                    </div>
+                    <div class="backup-locations-grid">
+                        <article class="backup-location-card">
+                            <span class="backup-status">Available</span>
+                            <h3>Primary Storage</h3>
+                            <p class="backup-location-description">
+                                Main storage location for preserved digital resources.
+                            </p>
+                            <div class="backup-location-details">
+                                <div>
+                                    <span>Storage Type</span>
+                                    <strong>Main Server</strong>
+                                </div>
+                                <div>
+                                    <span>Resources</span>
+                                    <strong>120 files</strong>
+                                </div>
+                                <div>
+                                    <span>Last Backup</span>
+                                    <strong>Nov 04, 2026</strong>
+                                </div>
+                                <div class="backup-location-footer">
+                                Primary copy
+                                </div>
+                            </div>
+                        </article>
+                        <article class="backup-location-card">
+                            <span class="backup-status">
+                                Available
+                            </span>
+                            <h3>Local Backup</h3>
+                            <p class="backup-location-description">
+                                Secondary copy stored separately from the primary storage.
+                            </p>
+                            <div class="backup-location-details">
+                                <div>
+                                    <span>Storage Type</span>
+                                    <strong>Secondary Server</strong>
+                                </div>
+                                <div>
+                                    <span>Resources</span>
+                                    <strong>120 files</strong>
+                                </div>
+                                <div>
+                                    <span>Last Backup</span>
+                                    <strong>Nov 04, 2026</strong>
+                                </div>
+                                <div class="backup-location-footer">Local copy</div>
+                            </div>
+                        </article>
+                        <article class="backup-location-card">
+                            <span class="backup-status">
+                                Available
+                            </span>
+                            <h3>Off-site Backup</h3>
+                            <p class="backup-location-description">
+                                Remote copy designed to provide additional protection.
+                            </p>
+                            <div class="backup-location-details">
+                                <div>
+                                    <span>Storage Type</span>
+                                    <strong>Remote Storage</strong>
+                                </div>
+                                <div>
+                                    <span>Resources</span>
+                                    <strong>120 files</strong>
+                                </div>
+                                <div>
+                                    <span>Last Backup</span>
+                                    <strong>Nov 03, 2026</strong>
+                                </div>
+                                <div class="backup-location-footer">Remote copy</div>
+                            </div>
+                        </article>
+                    </div>
+                </section>
+                <section class="backup-section">
+                    <div class="backup-section-heading">
+                        <div>
+                            <h2>Create Backup</h2>
+                            <p>Create and distribute backup copies across the configured locations.</p>
+                        </div>
+                    </div>
+                    <div class="backup-location-card">
+                        <h3>Full Library Backup</h3>
+                        <p class="backup-location-description">Include resource records, stored files, and preservation history.</p>
+                        <button type="button" class="backup-btn" id="create-backup">Create Backup</button>
+                        <p id="backup-create-message" role="status" aria-live="polite"></p>
+                    </div>
+                </section>
+                <section class="backup-section">
+                    <div class="backup-section-heading">
+                        <div>
+                            <h2>Restore Backup</h2>
+                            <p>Restore library data and files from backup copy.</p>
+                        </div>
+                    </div>
+                    <div class="backup-location-card">
+                        <h3>Select Backup File</h3>
+                        <label for="restore-backup-file">Backup File (.json)</label>
+                        <input type="file" id="restore-backup-file" accept=".json,application/json">
+                        <button type="button" class="backup-btn" id="restore-backup">Restore Backup</button>
+                        <p id="backup-restore-message" role="status" aria-live="polite"></p>
+                    </div>
+                </section>
+                <section class="backup-section">
+                    <div class="backup-section-heading">
+                        <div>
+                            <h2>Backup History</h2>
+                            <p>Review previous backup operations.</p>
+                        </div>
+                    </div>
+                    <div class="backup-table-wrapper">
+                        <table class="backup-table">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Resources</th>
+                                    <th>Files</th>
+                                    <th>Backup Size</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="backup-history-body"></tbody>
+                        </table>
+                        <p id="backup-history-empty">No backup operations recorded yet.</p>
+                    </div>
+                </section>
+                <section class="recovery-section">
+                    <div class="recovery-content">
+                        <span class="backup-eyebrow">RECOVERY INFORMATION</span>
+                        <h2>Digital Resource Recovery</h2>
+                        <p>
+                            Backup copies can help restore digital resources if the original files become unavailable or damaged. Keeping copies in separate locations adds another layer pf protection.
+                        </p>
+                        <div class="recovery-note">
+                            <strong>Preservation Note</strong>
+                            <p>Backup Availability does not automatically guarantee file integrity. Regular integrity checks are also important.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+       </div>
+    </body>
+</html>

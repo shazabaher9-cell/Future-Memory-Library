@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Hash Management Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <link rel="stylesheet" href="admin2.css">
+        <script src="hash-management.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html" aria-current="page">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Hash Management</li>
+                            </ol>
+                        </nav>
+                        <h1>Hash Management</h1>
+                        <p>Monitor and verify the integrity of digital resources</p>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <section class="hash-intro">
+                <div>
+                    <span class="hash-eyebrow">DIGITAL PRESERVATION TOOL</span>
+                    <h2>File Integrity Monitoring</h2>
+                    <p>Calculate SHA-256 hashes, compare file versions,
+          and monitor changes in your digital collection.</p>
+                </div>
+                <div class="hash-algorithm">
+                    <span>Hash Algorithm</span>
+                    <strong>SHA-256</strong>
+                </div>
+            </section>
+            <section class="hash-stats-grid">
+                <div class="hash-stat-card">
+                    <span>Total Resources</span>
+                    <strong id="hash-total">0</strong>
+                </div>
+                <div class="hash-stat-card">
+                    <span>Verified</span>
+                    <strong id="hash-verified">0</strong>
+                </div>    
+                <div class="hash-stat-card">
+                    <span>Change Files</span>
+                    <strong id="hash-changed">0</strong>
+                </div>
+                <div class="hash-stat-card">
+                    <span>Not Registered</span>
+                    <strong id="hash-unregistered">0</strong>
+                </div>
+            </section>
+            <section class="hash-section">
+                <div class="hash-section-heading">
+                    <div>
+                        <h2>Resource Integrity Records</h2>
+                        <p>View the original and latest hash values of your files.</p>
+                    </div>
+                    <button class="hash-btn hash-btn-primary" id="run-hash-check">Run Integrity Check</button>
+                </div>
+                <div class="hash-toolbar">
+                    <input type="search" id="hash-search" placeholder="Search resources...">
+                    <select id="hash-filter">
+                        <option value="all">All Statuses</option>
+                        <option value="verified">Verified</option>
+                        <option value="changed">Changed</option>
+                        <option value="unregistered">Not Registered</option>
+                        <option value="missing">File Missing</option>
+                    </select>
+                </div>
+                <div class="hash-table-wrapper">
+                    <table class="hash-table">
+                        <thead>
+                            <tr>
+                                <th>Resource</th>
+                                <th>Format</th>
+                                <th>Original Hash</th>
+                                <th>Latest Hash</th>
+                                <th>Status</th>
+                                <th>Last Checked</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hash-table-body"></tbody>
+                    </table>
+                </div>
+                <div class="hash-empty" id="hash-empty" hidden>No resources found.</div>
+            </section>
+            <section class="hash-section">
+                <div class="hash-section-heading">
+                    <div>
+                        <h2>Register a File</h2>
+                        <p>Select a library resource and upload its original file
+            to create its first SHA-256 hash.</p>
+                    </div>
+                </div>
+                <div class="hash-register-form">
+                    <div class="hash-form-group">
+                        <label for="hash-resource-select">Select Resource</label>
+                        <select id="hash-resource-select">
+                            <option value="">Choose a resource</option>
+                        </select>
+                    </div>
+                    <div class="hash-form-group">
+                        <label for="hash-file-input">Choose Original File</label>
+                        <input type="file" id="hash-file-input">
+                        <small>The selected file will be stored locally in your browser.</small>
+                    </div>
+                    <button class="hash-btn hash-btn-primary" id="register-hash">Register Original Hash</button>
+                    <p class="hash-message" id="hash-register-message"></p>
+                </div>
+            </section>
+            <section class="hash-section">
+                <div class="hash-section-heading">
+                    <div>
+                        <h2>Hash Comparison</h2>
+                        <p>Compare the original hash with the latest calculated hash.</p>
+                    </div>
+                </div>
+                <div class="hash-comparison">
+                    <div class="hash-comparison-field">
+                        <span>Original SHA-256</span>
+                        <code id="comparison-original">Not available</code>
+                    </div>
+                    <div class="hash-comparison-field">
+                        <span>Latest SHA-256</span>
+                        <code id="comparison-latest">Not available</code>
+                    </div>
+                    <div class="hash-comparison-result" id="comparison-result">Select a resource to view its comparison.</div>
+                </div>
+            </section>
+            <section class="hash-section">
+                <div class="hash-section-heading">
+                    <div>
+                        <h2>Integrity Check History</h2>
+                        <p>Review previous checks and their results.</p>
+                    </div>
+                    <button class="hash-btn hash-btn-secondary" id="export-hash-report">Export CSV Report</button>
+                </div>
+                <div class="hash-table-wrapper">
+                    <table class="hash-table">
+                        <thead>
+                            <tr>
+                                <th>Date & Time</th>
+                                <th>Resource</th>
+                                <th>Original Hash</th>
+                                <th>Calculated Hash</th>
+                                <th>Result</th>
+                                <th>Check Type</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hash-history-body"></tbody>
+                    </table>
+                    <div class="hash-empty" id="hash-history-empty" hidden>
+                         No integrity checks have been recorded yet.
+                    </div>
+                </div>
+            </section>
+            <section class="hash-schedule-card">
+                <div>
+                    <span class="hash-eyebrow">AUTOMATED MONITORING</span>
+                    <h2>Weekly Integrity Check</h2>
+                    <p> The system checks whether a weekly scan is due whenever
+                        this page is opened. It compares stored files with their
+                         original SHA-256 values.</p>
+                    <p class="hash-schedule-date" id="hash-last-scheduled">Last scheduled check: Not performed</p>
+                </div>
+                <div class="hash-schedule-status">
+                    <span>Check Interval</span>
+                    <strong>Every 7 Days</strong>
+                    <span id="hash-next-check">Next check: Pending</span>
+                </div>
+            </section>
+            <div class="hash-notice" id="hash-notice" role="status"></div>
+    </body>        
+</html>            

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Digital Resources Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <script src="digital-resources.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html" aria-current="page">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Digital Resources</li>
+                            </ol>
+                        </nav>
+                        <h1>Digital Resources</h1>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <section class="section" id="resources" aria-labelledby="resources-title">
+                        <div class="section-head">
+                            <div>
+                                <h2 id="resources-title">Digital Resources</h2>
+                                <p>Browse and organize the collection. Burrons below are visual placeholder and do not change any data.</p>
+                            </div>
+                            <a class="btn" href="add-resources.html">Add New Resources</a>
+                        </div>
+                        <div class="panel">
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <caption class="table-caption">Sample records only</caption>
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Resource Title</th>
+                                            <th scope="col">Creator / Author</th>
+                                            <th scope="col">Resource Type</th>
+                                            <th scope="col">File Format</th>
+                                            <th scope="col">Data Added</th>
+                                            <th scope="col">Preservation Status</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="resources-table-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+            </section>
+    </body>
+</html>                    

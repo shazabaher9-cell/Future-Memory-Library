@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Add Resources Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <script src="add-resources.js" defer></script>
+        <script src="activity-log.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html" aria-current="page">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.htm">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Add Resources</li>
+                            </ol>
+                        </nav>
+                        <h1>Add Resources</h1>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <section class="section" id="add-redource" aria-labelledby="add-title">
+                        <div class="section-head">
+                            <div>
+                                <h2 id="add-title">Add New Resource</h2>
+                                <p>Describe the resource before it enters the collection.</p>
+                            </div>
+                        </div>
+                        <form class="panel" id="resource-form" novalidate>
+                            <div id="form-alert" class="form-alert" role="status" aria-live="polite" hidden></div>
+                            <fieldset>
+                                <legend>Descriptive information</legend>
+                                <div class="form-grid">
+                                    <div class="field full">
+                                        <label for="f-title">Resource Title</label>
+                                        <input id="f-title" type="text" required placeholder="e.g. Oral History of the City Archive">
+                                    </div>
+                                    <div class="field">
+                                        <label for="f-creator">Creator / Author</label>
+                                        <input id="f-creator" type="text" required placeholder="Family name, given name">
+                                    </div>
+                                    <div class="field">
+                                        <label for="f-year">Publication Year</label>
+                                        <input id="f-year" type="number" required min="1000" max="2100" placeholder="e.g. 2024">
+                                    </div>
+                                    <div class="field">
+                                        <label for="f-type">Resource Type</label>
+                                        <select id="f-type" required>
+                                            <option value="">Select resource type</option>
+                                            <option>Research paper</option>
+                                            <option>Image</option>
+                                            <option>Web page</option>
+                                            <option>Audio</option>
+                                            <option>Video</option>
+                                            <option>Report</option>
+                                            <option>Review Paper</option>
+                                            <option>Technical Report</option>
+                                            <option>Conference Paper</option>
+                                            <option>Research Article</option>
+                                            <option>Thesis</option>
+                                            <option>Book</option>
+                                            <option>Guidlines</option>
+                                        </select>
+                                    </div>
+                                    <div class="field">
+                                        <label for="f-format">File Format</label>
+                                        <select id="f-format" required>
+                                            <option value="">Select file format</option>
+                                            <option>PDF/A</option>
+                                            <option>TIFF</option>
+                                            <option>WARC</option>
+                                            <option>WAV</option>
+                                            <option>MP4</option>
+                                            <option>DOCX</option>
+                                            <option>PDF</option>
+                                            <option>EPUB</option>
+                                            <option>HTML</option>
+                                            <option>DOC</option>
+                                        </select>
+                                    </div>
+                                    <div class="field full">
+                                        <label for="f-keywords">Subject / keywords</label>
+                                        <input id="f-keywords" type="text" placeholder="digital preservation, metadata, archives">
+                                        <span class="hint">Separate keywords with commas.</span>
+                                    </div>
+                                    <div class="field full">
+                                        <label for="f-desc">Description</label>
+                                        <textarea id="f-desc" placeholder="Summarize what the resource is and why it matters."></textarea>
+                                    </div>
+                                    <div class="field full">
+                                        <label for="f-id">Resource Identifier</label>
+                                        <input id="f-id" type="text" placeholder="e.g. FML-2026-0001">
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <fieldset>
+                                <label>Note and file</label>
+                                <div class="form-grid">
+                                    <div class="field">
+                                        <label for="f-meta">Matadata Notes</label>
+                                        <textarea id="f-meta" placeholder="Missing fields, rights information, source of metadata"></textarea>
+                                    </div>
+                                    <div class="field">
+                                        <label for="f-pres">Preservation Notes</label>
+                                        <textarea id="f-pres" placeholder="Format risks, migration plans, checksum information"></textarea>
+                                    </div>
+                                    <div class="field full">
+                                        <label for="f-file">Select File</label>
+                                        <input id="f-file" type="file">
+                                        <span class="hint">Visual element only. No file is processed or uploaded.</span>
+                                    </div>
+                                </div>
+                            </fieldset>
+                            <div class="form-actions">
+                                <button class="btn" type="submit">Save Resource</button>
+                                <a class="btn btn-outline" href="digital-resources.html">Cancel</a>
+                                <span class="form-note" id="form-status" role="status" aria-live="polite"></span>
+                            </div>
+                        </form>
+                    </section>
+        </div>
+    </body>
+</html>            

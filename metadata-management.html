@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Metadata Management Future Memory Library</title>
+        <link rel="stylesheet" href="admin.css">
+        <link rel="stylesheet" href="admin2.css">
+        <script src="metadata-management.js" defer></script>
+    </head>
+    <body>
+        <a class="skip-link" href="#main">Skip to main contant</a>
+        <div class="layout">
+            <aside class="sidebar">
+                <a class="brand" href="#dashboard" aria-label="Future Memory Library admin home">
+                    <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="brand-name">Future Memory Library</span>
+                </a>
+                <nav class="nav" aria-label="Admin-navigation">
+                    <ul>
+                        <li><a href="admin.html">Dashboard</a></li>
+                        <li><a href="digital-resources.html">Digital Resources</a></li>
+                        <li><a href="add-resources.html">Add New Resources</a></li>
+                        <li><a href="preservation-monitoring.html">Preservation Monitoring</a></li>
+                        <li><a href="metadata-management.html" aria-current="page">Metadata Management</a></li>
+                        <li><a href="hash-management.html">Hash Management</a></li>
+                        <li><a href="backup-recovery.html">Backup &amp; Recovery</a></li>
+                        <li><a href="authenticity-provenance.html">Authenticity &amp; Provenance</a></li>
+                        <li><a href="activity-log.html">Activity Log</a></li>
+                        <li><a href="oais-reference-model.html">OAIS Reference Model</a></li>
+                        <li><a href="reports.html">Reports</a></li>
+                        <li><a href="settings.html">Settings</a></li>
+                    </ul>
+                </nav>
+                <div class="admin-profile">
+                    <span class="avatar" aria-hidden="true">SB</span>
+                    <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
+                </div>
+            </aside>
+                <div class="main">
+                    <header class="topbar">
+                    <div class="topbar-heading">
+                        <nav class="breadcrumb" aria-label="Breadcrumb">
+                            <ol>
+                                <li><a href="#dashboard">Admin</a></li>
+                                <li aria-current="page">Metadata Management</li>
+                            </ol>
+                        </nav>
+                        <h1>Metadata Management</h1>
+                    </div>
+                    <div class="topbar-tools">
+                    <button class="notify" type="button" aria-label="Notifications"></button>
+                    <div class="topbar-profile">
+                        <div class="avatar">SB</div>
+                        <div class="profile-info">
+                            <strong>Shaza Baher</strong>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <main class="metadata-page">
+                <section class="metadata-intro">
+                    <div>
+                        <h2>Metadata Overview</h2>
+                        <p>Review and manage descriptive metadata across the digital collection.</p>
+                    </div>
+                    <a href="add-resources.html" class="btn">Add New Resource</a>
+                </section>
+                <section class="metadata-stats" aria-label="Metadata statistics">
+                    <article class="metadata-stat">
+                        <span>Total Resources</span>
+                        <strong class="total-resources">20</strong>
+                    </article>
+                    <article class="metadata-stat">
+                        <span>Complete Metadata</span>
+                        <strong class="complete-resources">0</strong>
+                    </article>
+                    <article class="metadata-stat">
+                        <span>Incomplete Metadata</span>
+                        <strong class="incomplete-resources">0</strong>
+                    </article>
+                    <article class="metadata-stat">
+                        <span>Completion Rate</span>
+                        <strong class="completion-rate">0%</strong>
+                    </article>
+                </section>
+                <section class="metadata-section">
+                    <div class="metadata-section-heading">
+                        <div>
+                            <h2>Resources Metadata</h2>
+                            <p>Browse and review the metadata records in your collection.</p>
+                        </div>
+                    </div>
+                    <div class="metadata-controls">
+                        <div class="metadata-search">
+                            <label for="metadata-search">Search resources</label>
+                            <input type="search" id="metadata-search" placeholder="Search by title, creator, or identifier">
+                        </div>
+                        <div class="metadata-filter">
+                            <label for="metadata-filter">Metadata Status</label>
+                            <select id="metadata-filter">
+                                <option value="all">All Status</option>
+                                <option value="Complete">Complete</option>
+                                <option value="Incomplete">Incomplete</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="metadata-table-wrapper">
+                        <table class="metadata-table">
+                            <thead>
+                                <tr>
+                                    <th>Resource Title</th>
+                                    <th>Creator</th>
+                                    <th>Identifier</th>
+                                    <th>Resource Type</th>
+                                    <th>Metadata Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="metadata-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="metadata-section metadata-details" id="metadata-details">
+                    <div class="metadata-section-heading">
+                        <div>
+                            <h2>Metadata Record Details</h2>
+                            <p id="details-description">Select a resource to view ir edit its metadata.</p>
+                        </div>
+                        <span class="metadata-status" id="details-status">No Resource Selected</span>
+                    </div>
+                    <form id="metadata-form">
+                        <div class="metadata-form-grid">
+                            <div class="metadata-field metadata-field-full">
+                                <label for="meta-title">Resource Title</label>
+                                <input type="text" id="meta-title" required disabled>
+                            </div>
+                            <div class="metadata-field">
+                                <label for="meta-creator">Creator / Author</label>
+                                <input type="text" id="meta-creator" required disabled>
+                            </div>
+                            <div class="metadata-field">
+                                <label for="meta-year">Publication Year</label>
+                                <input type="number" id="meta-year" min="1000" max="2100" required disabled>
+                            </div>
+                            <div class="metadata-field">
+                                <label for="meta-type">Resource Type</label>
+                                <select id="meta-type" required disabled>
+                                    <option value="">Select resource type</option>
+                                    <option>Research paper</option>
+                                    <option>Image</option>
+                                    <option>Web page</option>
+                                    <option>Audio</option>
+                                    <option>Video</option>
+                                    <option>Report</option>
+                                </select>
+                            </div>
+                            <div class="metadata-field">
+                                <label for="meta-format">File Format</label>
+                                <select id="meta-format" required disabled>
+                                    <option value="">Select resource type</option>
+                                    <option>PDF/A</option>
+                                    <option>TIIF</option>
+                                    <option>WARC</option>
+                                    <option>WAV</option>
+                                    <option>MP4</option>
+                                    <option>DOCX</option>
+                                </select>
+                            </div>
+                            <div class="metadata-field metadata-field-full">
+                                <label for="meta-keywords">Subject / Keywords</label>
+                                <input type="text" id="meta-keywords" disabled>
+                            </div>
+                            <div class="metadata-field metadata-field-full">
+                                <label for="meta-description">Description</label>
+                                <textarea id="meta-description" rows="4" disabled></textarea>
+                            </div>
+                            <div class="metadata-field metadata-field-full">
+                                <label for="meta-identifier">Resource Identifier</label>
+                                <input type="text" id="meta-identifier" disabled>
+                            </div>
+                            <div class="metadata-field">
+                                <label for="meta-notes">Metadata Notes</label>
+                                <textarea id="meta-notes" rows="4" disabled></textarea>
+                            </div>
+                            <div class="metadata-field">
+                                <label for="meta-preservation-notes">Preservation Notes</label>
+                                <textarea id="meta-preservation-notes" rows="4" disabled></textarea>
+                            </div>    
+                        </div>
+                        <div class="metadata-form-actions">
+                            <span id="metadata-message" role="status" aria-live="polite"></span>
+                            <div>
+                                <button type="button" class="btn btn-outline" id="edit-metadata" disabled>Edit Metadata</button>
+                                <button type="submit" class="btn" id="save-metadata" hidden>Save Changes</button>
+                                <button type="button" class="btn btn-outline" id="cancel-edit" hidden>Cancel</button>
+                            </div>
+                        </div>
+                    </form>
+                </section>
+                <section class="metadata-info">
+                    <h2>Why Metadata Matters</h2>
+                    <div class="metadata-info-grid">
+                        <article>
+                            <h3>Discover</h3>
+                            <p>Subjects and keywords help users find relevent resources.</p>
+                        </article>
+                        <article>
+                            <h3>Identify</h3>
+                            <p>A unique identifier distinguishes a resource from similar items.</p>
+                        </article>
+                        <article>
+                            <h3>Understand</h3>
+                            <p>Descriptions and resource types explain the content.</p>
+                        </article>
+                        <article>
+                            <h3>Manage</h3>
+                            <p>Formats and dates support resource management and preservation decisions.</p>
+                        </article>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </body>
+</html>                    
