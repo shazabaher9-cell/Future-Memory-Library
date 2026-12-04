@@ -1,6 +1,6 @@
 
-const ADMIN_USERNAME = "admin";
-const ADMIN_PASSWORD = "change-this-password";
+const ADMIN_USERNAME = "Prof Kareman";
+const ADMIN_PASSWORD = "123456789";
 const ADMIN_SESSION_KEY = "futureMemoryAdminSession";
 const loginForm = document.getElementById("admin-login-form");
 const usernameInput = document.getElementById("admin-username");

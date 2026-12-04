@@ -6,6 +6,8 @@
         <title>Preservation Monitoring Future Memory Library</title>
         <link rel="stylesheet" href="admin.css">
         <link rel="stylesheet" href="admin2.css">
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+        <script src="supabase-config.js" defer></script>
         <script src="preservation-monitoring.js" defer></script>
     </head>
     <body>
@@ -76,19 +78,22 @@
                 <div class="preservation-stats">
                     <article class="preservation-stat-card">
                         <span>Total Resources</span>
-                        <strong class="pres-review">0</strong>
+                        <strong id="pres-total">0</strong>
                     </article>
+
                     <article class="preservation-stat-card">
                         <span>Verified Files</span>
                         <strong id="pres-verified">0</strong>
                     </article>
+
                     <article class="preservation-stat-card">
                         <span>Needs Review</span>
-                        <strong class="pres-review">0</strong>
+                        <strong id="pres-review">0</strong>
                     </article>
+
                     <article class="preservation-stat-card">
                         <span>Not Checked</span>
-                        <strong class="pres-unchecked">0</strong>
+                        <strong id="pres-unchecked">0</strong>
                     </article>
                 </div>
             </section>

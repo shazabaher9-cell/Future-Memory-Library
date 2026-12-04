@@ -1,9 +1,5 @@
-const RESOURCE_STORAGE_KEY = "futureMemoryLibraryResources";
-
 
 const tableBody = document.getElementById("metadata-table-body");
-const emptyMessage = document.getElementById("metadata-empty");
-
 const searchInput = document.getElementById("metadata-search");
 const filterSelect = document.getElementById("metadata-filter");
 
@@ -17,30 +13,24 @@ const detailsDescription = document.getElementById("details-description");
 const detailsStatus = document.getElementById("details-status");
 const metadataMessage = document.getElementById("metadata-message");
 
+let resources = [];
 let selectedResourceId = null;
 let originalResource = null;
 
+const fields = {
+    title: document.getElementById("meta-title"),
+    creator: document.getElementById("meta-creator"),
+    year: document.getElementById("meta-year"),
+    type: document.getElementById("meta-type"),
+    format: document.getElementById("meta-format"),
+    keywords: document.getElementById("meta-keywords"),
+    description: document.getElementById("meta-description"),
+    identifier: document.getElementById("meta-identifier"),
+    metadata_notes: document.getElementById("meta-notes"),
+    preservation_notes: document.getElementById("meta-preservation-notes")
+};
 
-function getSavedResources() {
-    try {
-        const savedResources = localStorage.getItem(RESOURCE_STORAGE_KEY);
-
-        return savedResources ? JSON.parse(savedResources) : [];
-    } catch (error) {
-        console.error("Unable to read resources:", error);
-        return [];
-    }
-}
-
-
-function saveResources(resources) {
-    localStorage.setItem(
-        RESOURCE_STORAGE_KEY,
-        JSON.stringify(resources)
-    );
-}
-
-
+// Calculate metadata status
 function getMetadataStatus(resource) {
     const requiredFields = [
         resource.title,
@@ -50,20 +40,17 @@ function getMetadataStatus(resource) {
         resource.format
     ];
 
-    const isComplete = requiredFields.every(
-        (field) => String(field ?? "").trim() !== ""
-    );
-
-    return isComplete ? "Complete" : "Incomplete";
+    return requiredFields.every(
+        field => String(field ?? "").trim() !== ""
+    ) ? "Complete" : "Incomplete";
 }
 
-
-
-function updateStatistics(resources) {
+// Update statistics
+function updateStatistics() {
     const total = resources.length;
 
     const complete = resources.filter(
-        (resource) => getMetadataStatus(resource) === "Complete"
+        resource => getMetadataStatus(resource) === "Complete"
     ).length;
 
     const incomplete = total - complete;
@@ -72,34 +59,31 @@ function updateStatistics(resources) {
         ? Math.round((complete / total) * 100)
         : 0;
 
-    document.getElementById("total-resources").textContent = total;
-    document.getElementById("complete-resources").textContent = complete;
-    document.getElementById("incomplete-resources").textContent = incomplete;
-    document.getElementById("completion-rate").textContent =
+    document.querySelector(".total-resources").textContent = total;
+    document.querySelector(".complete-resources").textContent = complete;
+    document.querySelector(".incomplete-resources").textContent = incomplete;
+    document.querySelector(".completion-rate").textContent =
         `${completionRate}%`;
 }
 
-
-
+// Create status label
 function createStatusLabel(status) {
     const label = document.createElement("span");
 
     label.className = "metadata-status";
     label.textContent = status;
 
-    if (status === "Complete") {
-        label.classList.add("complete");
-    } else {
-        label.classList.add("incomplete");
-    }
+    label.classList.add(
+        status === "Complete" ? "complete" : "incomplete"
+    );
 
     return label;
 }
 
+// Create table cell
 function createCell(value, className = "") {
     const cell = document.createElement("td");
-
-    cell.textContent = value || "—";
+    cell.textContent = value ?? "—";
 
     if (className) {
         cell.className = className;
@@ -108,19 +92,17 @@ function createCell(value, className = "") {
     return cell;
 }
 
-
-
+// Create resource row
 function createResourceRow(resource) {
     const row = document.createElement("tr");
 
-    const titleCell = createCell(
-        resource.title,
-        "metadata-resource-title"
+    row.appendChild(
+        createCell(resource.title, "metadata-resource-title")
     );
 
-    const creatorCell = createCell(resource.creator);
-    const identifierCell = createCell(resource.identifier);
-    const typeCell = createCell(resource.type);
+    row.appendChild(createCell(resource.creator));
+    row.appendChild(createCell(resource.identifier));
+    row.appendChild(createCell(resource.type));
 
     const statusCell = document.createElement("td");
     statusCell.appendChild(
@@ -128,31 +110,25 @@ function createResourceRow(resource) {
     );
 
     const actionsCell = document.createElement("td");
-
     const actionsContainer = document.createElement("div");
+
     actionsContainer.className = "metadata-actions";
 
-    const viewButton = document.createElement("button");
-    viewButton.type = "button";
-    viewButton.className = "metadata-action";
-    viewButton.textContent = "View";
-    viewButton.dataset.action = "view";
-    viewButton.dataset.id = resource.id;
-    const editButton = document.createElement("button");
-    editButton.type = "button";
-    editButton.className = "metadata-action";
-    editButton.textContent = "Edit";
-    editButton.dataset.action = "edit";
-    editButton.dataset.id = resource.id;
+    ["view", "edit"].forEach(action => {
+        const button = document.createElement("button");
 
-    actionsContainer.append(viewButton, editButton);
+        button.type = "button";
+        button.className = "metadata-action";
+        button.textContent = action === "view" ? "View" : "Edit";
+        button.dataset.action = action;
+        button.dataset.id = resource.id;
+
+        actionsContainer.appendChild(button);
+    });
+
     actionsCell.appendChild(actionsContainer);
 
     row.append(
-        titleCell,
-        creatorCell,
-        identifierCell,
-        typeCell,
         statusCell,
         actionsCell
     );
@@ -160,15 +136,14 @@ function createResourceRow(resource) {
     return row;
 }
 
+// Display resources
 function displayResources() {
-    const resources = getSavedResources();
-
     const searchTerm = searchInput.value.trim().toLowerCase();
     const selectedFilter = filterSelect.value;
 
     tableBody.replaceChildren();
 
-    const filteredResources = resources.filter((resource) => {
+    const filteredResources = resources.filter(resource => {
         const searchableText = [
             resource.title,
             resource.creator,
@@ -187,57 +162,43 @@ function displayResources() {
         return matchesSearch && matchesFilter;
     });
 
-    filteredResources.forEach((resource) => {
-        tableBody.appendChild(createResourceRow(resource));
-    });
+    if (filteredResources.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
 
-    emptyMessage.hidden = filteredResources.length !== 0;
+        cell.colSpan = 6;
+        cell.textContent = "No matching resources found.";
 
-    updateStatistics(resources);
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+    } else {
+        filteredResources.forEach(resource => {
+            tableBody.appendChild(createResourceRow(resource));
+        });
+    }
+
+    updateStatistics();
 }
 
-
-
-const fields = {
-    title: document.getElementById("meta-title"),
-    creator: document.getElementById("meta-creator"),
-    year: document.getElementById("meta-year"),
-    type: document.getElementById("meta-type"),
-    format: document.getElementById("meta-format"),
-    keywords: document.getElementById("meta-keywords"),
-    description: document.getElementById("meta-description"),
-    identifier: document.getElementById("meta-identifier"),
-    metadataNotes: document.getElementById("meta-notes"),
-    preservationNotes: document.getElementById("meta-preservation-notes")
-};
-
-
-
+// Show resource details
 function showResourceDetails(resource, editMode = false) {
     selectedResourceId = resource.id;
     originalResource = { ...resource };
 
-    fields.title.value = resource.title || "";
-    fields.creator.value = resource.creator || "";
-    fields.year.value = resource.year || "";
-    fields.type.value = resource.type || "";
-    fields.format.value = resource.format || "";
-    fields.keywords.value = resource.keywords || "";
-    fields.description.value = resource.description || "";
-    fields.identifier.value = resource.identifier || "";
-    fields.metadataNotes.value = resource.metadataNotes || "";
-    fields.preservationNotes.value = resource.preservationNotes || "";
+    Object.entries(fields).forEach(([key, field]) => {
+        field.value = resource[key] ?? "";
+    });
 
     const status = getMetadataStatus(resource);
 
     detailsStatus.textContent = status;
     detailsStatus.className = "metadata-status";
-
     detailsStatus.classList.add(
         status === "Complete" ? "complete" : "incomplete"
     );
 
-    detailsDescription.textContent = resource.title || "Selected Resource";
+    detailsDescription.textContent =
+        resource.title || "Selected Resource";
 
     setEditMode(editMode);
 
@@ -250,27 +211,24 @@ function showResourceDetails(resource, editMode = false) {
     });
 }
 
-
+// Enable or disable editing
 function setEditMode(enabled) {
-    Object.values(fields).forEach((field) => {
+    Object.values(fields).forEach(field => {
         field.disabled = !enabled;
     });
 
     editButton.disabled = !selectedResourceId;
-
     editButton.hidden = enabled;
     saveButton.hidden = !enabled;
     cancelButton.hidden = !enabled;
 }
 
-
-
+// Clear selected resource
 function clearResourceDetails() {
     selectedResourceId = null;
     originalResource = null;
 
     metadataForm.reset();
-
     setEditMode(false);
 
     detailsDescription.textContent =
@@ -278,113 +236,167 @@ function clearResourceDetails() {
 
     detailsStatus.textContent = "No Resource Selected";
     detailsStatus.className = "metadata-status";
+
     metadataMessage.textContent = "";
     metadataMessage.className = "";
 }
 
+// Load resources from Supabase
+async function loadResources() {
+    tableBody.innerHTML = "";
 
+    const loadingRow = document.createElement("tr");
+    const loadingCell = document.createElement("td");
 
-tableBody.addEventListener("click", (event) => {
+    loadingCell.colSpan = 6;
+    loadingCell.textContent = "Loading resources...";
+
+    loadingRow.appendChild(loadingCell);
+    tableBody.appendChild(loadingRow);
+
+    try {
+        const { data, error } = await supabaseClient
+            .from("resources")
+            .select("*");
+
+        if (error) {
+            throw error;
+        }
+
+        resources = data || [];
+
+        displayResources();
+
+        console.log("Metadata resources loaded:", resources);
+
+    } catch (error) {
+        console.error("Unable to load metadata resources:", error);
+
+        tableBody.innerHTML = "";
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 6;
+        cell.textContent = "Unable to load resources. Check the console.";
+
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+
+        metadataMessage.textContent =
+            "Unable to load resources from Supabase.";
+        metadataMessage.className = "error";
+    }
+}
+
+// View and edit buttons
+tableBody.addEventListener("click", event => {
     const button = event.target.closest("button[data-action]");
 
-    if (!button) {
-        return;
-    }
+    if (!button) return;
 
-    const resourceId = button.dataset.id;
-    const action = button.dataset.action;
-
-    const resource = getSavedResources().find(
-        (item) => item.id === resourceId
+    const resource = resources.find(
+        item => String(item.id) === button.dataset.id
     );
 
-    if (!resource) {
-        return;
-    }
+    if (!resource) return;
 
-    if (action === "view") {
+    if (button.dataset.action === "view") {
         showResourceDetails(resource, false);
     }
 
-    if (action === "edit") {
+    if (button.dataset.action === "edit") {
         showResourceDetails(resource, true);
     }
 });
 
-
+// Edit button
 editButton.addEventListener("click", () => {
-    if (!selectedResourceId) {
-        return;
-    }
+    if (selectedResourceId === null) return;
 
     setEditMode(true);
 });
 
-
-
+// Cancel editing
 cancelButton.addEventListener("click", () => {
-    if (!originalResource) {
-        return;
-    }
+    if (!originalResource) return;
 
     showResourceDetails(originalResource, false);
 });
 
-
-
-metadataForm.addEventListener("submit", (event) => {
+// Save metadata changes
+metadataForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    if (!selectedResourceId) {
-        return;
-    }
-
-    const resources = getSavedResources();
-
-    const resourceIndex = resources.findIndex(
-        (resource) => resource.id === selectedResourceId
-    );
-
-    if (resourceIndex === -1) {
-        metadataMessage.textContent = "Resource not found.";
-        metadataMessage.className = "error";
-        return;
-    }
+    if (selectedResourceId === null) return;
 
     const updatedResource = {
-        ...resources[resourceIndex],
-
         title: fields.title.value.trim(),
         creator: fields.creator.value.trim(),
-        year: fields.year.value,
+        year: Number(fields.year.value),
         type: fields.type.value,
         format: fields.format.value,
         keywords: fields.keywords.value.trim(),
         description: fields.description.value.trim(),
         identifier: fields.identifier.value.trim(),
-        metadataNotes: fields.metadataNotes.value.trim(),
-        preservationNotes: fields.preservationNotes.value.trim()
+        metadata_notes: fields.metadata_notes.value.trim(),
+        preservation_notes: fields.preservation_notes.value.trim(),
+        metadata_status: getMetadataStatus({
+            title: fields.title.value,
+            creator: fields.creator.value,
+            year: fields.year.value,
+            type: fields.type.value,
+            format: fields.format.value
+        })
     };
 
-    updatedResource.metadataStatus =
-        getMetadataStatus(updatedResource);
+    saveButton.disabled = true;
+    metadataMessage.textContent = "Saving changes...";
+    metadataMessage.className = "";
 
-    resources[resourceIndex] = updatedResource;
+    try {
+        const { error } = await supabaseClient
+            .from("resources")
+            .update(updatedResource)
+            .eq("id", selectedResourceId);
 
-    saveResources(resources);
+        if (error) {
+            throw error;
+        }
 
-    showResourceDetails(updatedResource, false);
+        resources = resources.map(resource =>
+            String(resource.id) === String(selectedResourceId)
+                ? { ...resource, ...updatedResource }
+                : resource
+        );
 
-    displayResources();
+        const savedResource = resources.find(
+            resource => String(resource.id) === String(selectedResourceId)
+        );
 
-    metadataMessage.textContent = "Metadata updated successfully.";
-    metadataMessage.className = "success";
+        showResourceDetails(savedResource, false);
+        displayResources();
+
+        metadataMessage.textContent =
+            "Metadata updated successfully in Supabase.";
+        metadataMessage.className = "success";
+
+    } catch (error) {
+        console.error("Unable to update metadata:", error);
+
+        metadataMessage.textContent =
+            "Unable to save changes. Check Supabase permissions.";
+        metadataMessage.className = "error";
+
+    } finally {
+        saveButton.disabled = false;
+    }
 });
 
-
+// Search and filter
 searchInput.addEventListener("input", displayResources);
-
 filterSelect.addEventListener("change", displayResources);
 
-displayResources();
+// Start
 clearResourceDetails();
+loadResources();

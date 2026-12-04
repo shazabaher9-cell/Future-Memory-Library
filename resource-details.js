@@ -1,26 +1,6 @@
 
-const RESOURCE_STORAGE_KEY = "futureMemoryLibraryResources";
-
 const resourceTitle = document.getElementById("resource-title");
 const resourceDetails = document.getElementById("resource-details");
-
-function getResourceById() {
-    const params = new URLSearchParams(window.location.search);
-    const resourceId = params.get("id");
-
-    if (!resourceId) return null;
-
-    try {
-        const resources = JSON.parse(
-            localStorage.getItem(RESOURCE_STORAGE_KEY) || "[]"
-        );
-
-        return resources.find(resource => resource.id === resourceId) || null;
-    } catch (error) {
-        console.error("Unable to load resource:", error);
-        return null;
-    }
-}
 
 function addDetail(container, label, value) {
     const item = document.createElement("div");
@@ -30,27 +10,40 @@ function addDetail(container, label, value) {
     heading.textContent = label;
 
     const content = document.createElement("p");
-    content.textContent = value || "Not provided";
+    content.textContent =
+        value !== null && value !== undefined && value !== ""
+            ? value
+            : "Not provided";
 
     item.append(heading, content);
     container.appendChild(item);
 }
 
-function displayResource() {
-    const resource = getResourceById();
+async function displayResource() {
+    const params = new URLSearchParams(window.location.search);
+    const resourceId = params.get("id");
 
-    if (!resource) {
-        resourceTitle.textContent = "Resource Not Found";
-        resourceDetails.innerHTML = "";
+    if (!resourceId) {
+        showNotFound();
+        return;
+    }
 
-        const message = document.createElement("p");
-        message.textContent = "This resource could not be found in the collection.";
-        resourceDetails.appendChild(message);
+    const { data: resource, error } = await supabaseClient
+        .from("resources")
+        .select("*")
+        .eq("id", resourceId)
+        .single();
+
+    if (error) {
+        console.error("Unable to load resource:", error);
+        showNotFound();
         return;
     }
 
     resourceTitle.textContent = resource.title || "Untitled Resource";
-    document.title = `${resource.title || "Resource Details"} | Future Memory Library`;
+
+    document.title =
+        `${resource.title || "Resource Details"} | Future Memory Library`;
 
     resourceDetails.innerHTML = "";
 
@@ -62,13 +55,29 @@ function displayResource() {
     addDetail(resourceDetails, "Keywords", resource.keywords);
     addDetail(resourceDetails, "Description", resource.description);
     addDetail(resourceDetails, "Identifier", resource.identifier);
-    addDetail(resourceDetails, "Metadata Notes", resource.metadataNotes);
-    addDetail(resourceDetails, "Preservation Notes", resource.preservationNotes);
-    addDetail(resourceDetails, "Integrity Status", resource.integrityStatus);
-    addDetail(resourceDetails, "Metadata Status", resource.metadataStatus);
-    addDetail(resourceDetails, "Date Added", resource.createdAt
-        ? new Date(resource.createdAt).toLocaleString()
-        : "Not provided");
+    addDetail(resourceDetails, "Metadata Notes", resource.metadata_notes);
+    addDetail(resourceDetails, "Preservation Notes", resource.preservation_notes);
+    addDetail(resourceDetails, "Integrity Status", resource.integrity_status);
+    addDetail(resourceDetails, "Metadata Status", resource.metadata_status);
+
+    addDetail(
+        resourceDetails,
+        "Date Added",
+        resource.created_at
+            ? new Date(resource.created_at).toLocaleString()
+            : "Not provided"
+    );
+}
+
+function showNotFound() {
+    resourceTitle.textContent = "Resource Not Found";
+    resourceDetails.innerHTML = "";
+
+    const message = document.createElement("p");
+    message.textContent =
+        "This resource could not be found in the collection.";
+
+    resourceDetails.appendChild(message);
 }
 
 displayResource();
