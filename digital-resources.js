@@ -1,47 +1,10 @@
+
 console.log("Digital Resources JS is working!");
-const RESOURCE_STORAGE_KEY = "futureMemoryLibraryResources";
-const urlParams = new URLSearchParams(window.location.search);
-const editingResourceId = urlParams.get("id");
 
-let editingResource = null;
-
-if (editingResourceId) {
-    const savedResources = JSON.parse(
-        localStorage.getItem(RESOURCE_STORAGE_KEY) || "[]"
-    );
-
-    editingResource = savedResources.find(
-        (resource) => resource.id === editingResourceId
-    );
-}
-if (editingResource) {
-    document.getElementById("f-title").value = editingResource.title || "";
-    document.getElementById("f-creator").value = editingResource.creator || "";
-    document.getElementById("f-year").value = editingResource.year || "";
-    document.getElementById("f-type").value = editingResource.type || "";
-    document.getElementById("f-format").value = editingResource.format || "";
-    document.getElementById("f-keywords").value = editingResource.keywords || "";
-    document.getElementById("f-desc").value = editingResource.description || "";
-    document.getElementById("f-id").value = editingResource.identifier || "";
-    document.getElementById("f-meta").value = editingResource.metadataNotes || "";
-    document.getElementById("f-pres").value = editingResource.preservationNotes || "";
-}
 const resourcesTableBody = document.getElementById("resources-table-body");
-
-function getSavedResources() {
-    try {
-        const savedResources = localStorage.getItem(RESOURCE_STORAGE_KEY);
-
-        return savedResources ? JSON.parse(savedResources) : [];
-    } catch (error) {
-        console.error("Unable to read saved resources:", error);
-        return [];
-    }
-}
 
 function createCell(value, className = "") {
     const cell = document.createElement("td");
-
     cell.textContent = value || "—";
 
     if (className) {
@@ -52,14 +15,16 @@ function createCell(value, className = "") {
 }
 
 function getPreservationStatus(resource) {
-    if (resource.integrityStatus === "Verified") {
+    const integrityStatus = resource.integrity_status || "";
+
+    if (integrityStatus === "Verified") {
         return {
             text: "Preserved",
             className: "status-preserved"
         };
     }
 
-    if (resource.integrityStatus === "Needs Review") {
+    if (integrityStatus === "Needs Review") {
         return {
             text: "Needs Review",
             className: "status-review"
@@ -98,8 +63,8 @@ function createResourceRow(resource) {
     row.appendChild(formatCell);
 
     const dateCell = createCell(
-        resource.createdAt
-            ? resource.createdAt.slice(0, 10)
+        resource.created_at
+            ? resource.created_at.slice(0, 10)
             : "—"
     );
     dateCell.dataset.label = "Date Added";
@@ -124,53 +89,99 @@ function createResourceRow(resource) {
     actions.className = "actions";
 
     const viewLink = document.createElement("a");
-viewLink.className = "btn btn-outline btn-small";
-viewLink.href = `resource-details.html?id=${encodeURIComponent(resource.id)}`;
-viewLink.textContent = "View Details";
+    viewLink.className = "btn btn-outline btn-small";
+    viewLink.href = `resource-details.html?id=${encodeURIComponent(resource.id)}`;
+    viewLink.textContent = "View Details";
 
     const editLink = document.createElement("a");
-editLink.className = "btn btn-outline btn-small";
-editLink.href = `add-resources.html?id=${encodeURIComponent(resource.id)}`;
-editLink.textContent = "Edit";
+    editLink.className = "btn btn-outline btn-small";
+    editLink.href = `add-resources.html?id=${encodeURIComponent(resource.id)}`;
+    editLink.textContent = "Edit";
 
-    const deleteLink = document.createElement("button");
-deleteLink.type = "button";
-deleteLink.className = "btn btn-outline btn-small";
-deleteLink.textContent = "Delete";
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "btn btn-outline btn-small";
+    deleteButton.textContent = "Delete";
 
-deleteLink.addEventListener("click", () => {
-    const confirmed = confirm("Are you sure you want to delete this resource?");
+    deleteButton.addEventListener("click", async () => {
+        const confirmed = confirm(
+            "Are you sure you want to delete this resource?"
+        );
 
-    if (!confirmed) {
-        return;
-    }
+        if (!confirmed) return;
 
-    const updatedResources = getSavedResources().filter(
-        (item) => item.id !== resource.id
-    );
+        deleteButton.disabled = true;
 
-    localStorage.setItem(
-        RESOURCE_STORAGE_KEY,
-        JSON.stringify(updatedResources)
-    );
+        const { error } = await supabaseClient
+            .from("resources")
+            .delete()
+            .eq("id", resource.id);
 
-    row.remove();
-});
+        if (error) {
+            console.error("Delete error:", error);
+            alert("Unable to delete resource. Please try again.");
+            deleteButton.disabled = false;
+            return;
+        }
 
-    actions.append(viewLink, editLink, deleteLink);
+        row.remove();
+        alert("Resource deleted successfully!");
+    });
+
+    actions.append(viewLink, editLink, deleteButton);
     actionsCell.appendChild(actions);
     row.appendChild(actionsCell);
 
     return row;
 }
 
-function displaySavedResources() {
-    const savedResources = getSavedResources();
+async function displaySavedResources() {
+    if (!resourcesTableBody) return;
 
-    savedResources.forEach((resource) => {
+    resourcesTableBody.innerHTML = "";
+
+    const loadingRow = document.createElement("tr");
+    const loadingCell = document.createElement("td");
+    loadingCell.colSpan = 7;
+    loadingCell.textContent = "Loading resources...";
+    loadingRow.appendChild(loadingCell);
+    resourcesTableBody.appendChild(loadingRow);
+
+    const { data, error } = await supabaseClient
+        .from("resources")
+        .select("*");
+
+    resourcesTableBody.innerHTML = "";
+
+    if (error) {
+        console.error("Supabase Error:", error);
+
+        const errorRow = document.createElement("tr");
+        const errorCell = document.createElement("td");
+        errorCell.colSpan = 7;
+        errorCell.textContent = "Unable to load resources. Check the console.";
+        errorRow.appendChild(errorCell);
+        resourcesTableBody.appendChild(errorRow);
+
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        const emptyRow = document.createElement("tr");
+        const emptyCell = document.createElement("td");
+        emptyCell.colSpan = 7;
+        emptyCell.textContent = "No resources found.";
+        emptyRow.appendChild(emptyCell);
+        resourcesTableBody.appendChild(emptyRow);
+        return;
+    }
+
+    data.forEach((resource) => {
         const row = createResourceRow(resource);
         resourcesTableBody.appendChild(row);
     });
+
+    console.log("Resources loaded from Supabase:", data);
 }
 
 if (resourcesTableBody) {

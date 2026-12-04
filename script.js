@@ -64,3 +64,19 @@ if (searchForm && searchInput) {
     `public-resource-details.html?id=${encodeURIComponent(firstResult.id)}`;
     });
 }
+async function testSupabaseConnection() {
+    const { data, error } = await supabaseClient
+        .from('resources')
+        .select('*')
+        .limit(5);
+
+    if (error) {
+        console.error("Supabase Error:", error);
+        return;
+    }
+
+    console.log("Supabase Connected Successfully!");
+    console.log("Resources:", data);
+}
+
+testSupabaseConnection();
