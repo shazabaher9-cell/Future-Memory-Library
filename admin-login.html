@@ -41,49 +41,58 @@
                             Sign in to access your administration dashboard.
                         </p>
                     </div>
+                    
                     <form class="admin-login-form" id="admin-login-form">
+
                         <div class="login-input-group">
-                            <label for="admin-username">Username</label>
+                            <label for="admin-username">Username or Email</label>
                             <input
                                 type="text"
                                 id="admin-username"
                                 name="username"
-                                placeholder="Enter your username"
+                                placeholder="Enter your username or email"
                                 autocomplete="username"
                                 required
                             >
                         </div>
+
                         <div class="login-input-group">
                             <label for="admin-password">Password</label>
+
                             <div class="password-input-wrapper">
                                 <input
-                                    type="text"
-                                    id="admin-email"
-                                    name="email"
-                                    placeholder="Enter your email"
-                                    autocomplete="username"
+                                    type="password"
+                                    id="admin-password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    autocomplete="current-password"
                                     required
                                 >
+
                                 <button
                                     type="button"
                                     id="toggle-password"
                                     class="toggle-password"
                                     aria-label="Show password"
                                 >
-                                      Show
+                                    Show
                                 </button>
                             </div>
                         </div>
+
                         <p
                             class="login-error"
                             id="login-error"
                             role="alert"
                             aria-live="polite"
                         ></p>
+
                         <button type="submit" class="login-submit-button">
                             Sign In
                         </button>
+
                     </form>
+
                     <a href="index.html" class="back-to-website">
                         ← Back to Main Website
                     </a>

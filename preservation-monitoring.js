@@ -681,14 +681,18 @@ searchInput.addEventListener(
 
 /* Initial page loading */
 
-resources = loadResources();
+async function initializePreservationPage() {
+    resources = await loadResources();
 
-renderResources();
-renderHistory();
+    renderResources();
+    renderHistory();
 
-if (resources.length === 0) {
-    setMessage(
-        "There are no saved resources yet. Add resources from the Digital Resources page first.",
-        "info"
-    );
+    if (resources.length === 0) {
+        setMessage(
+            "There are no saved resources yet. Add resources from the Digital Resources page first.",
+            "info"
+        );
+    }
 }
+
+initializePreservationPage();
