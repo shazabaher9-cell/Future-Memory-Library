@@ -6,6 +6,9 @@
         <title>Hash Management Future Memory Library</title>
         <link rel="stylesheet" href="admin.css">
         <link rel="stylesheet" href="admin2.css">
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+        <script src="supabase-config.js" defer></script>
+        <script src="admin-auth.js" defer></script>
         <script src="hash-management.js" defer></script>
     </head>
     <body>
@@ -37,7 +40,7 @@
                     <div><strong>Shaza Baher</strong><span>Library Administrator</span></div>
                 </div>
             </aside>
-                <div class="main">
+                <div class="main" id="main">
                     <header class="topbar">
                     <div class="topbar-heading">
                         <nav class="breadcrumb" aria-label="Breadcrumb">
@@ -143,7 +146,7 @@
                     <div class="hash-form-group">
                         <label for="hash-file-input">Choose Original File</label>
                         <input type="file" id="hash-file-input">
-                        <small>The selected file will be stored locally in your browser.</small>
+                        <small> The selected file is stored locally in this browser, while hash records and integrity history are saved in the library database.</small>
                     </div>
                     <button class="hash-btn hash-btn-primary" id="register-hash">Register Original Hash</button>
                     <p class="hash-message" id="hash-register-message"></p>
@@ -211,5 +214,7 @@
                 </div>
             </section>
             <div class="hash-notice" id="hash-notice" role="status"></div>
+        </div>
+      </div>    
     </body>        
 </html>            
