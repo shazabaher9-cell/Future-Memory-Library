@@ -226,4 +226,11 @@ async function updateDashboard() {
     }
 }
 
-updateDashboard();
+window.adminAccessReady.then(() => {
+    if (
+        window.currentAdminRole === "admin" ||
+        window.currentAdminRole === "viewer"
+    ) {
+        updateDashboard();
+    }
+});
