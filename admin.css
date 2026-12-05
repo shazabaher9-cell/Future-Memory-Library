@@ -913,29 +913,6 @@ legend {
     color: #5A6778;
 }
 @media (max-width: 960px) {
-    .layout {
-        grid-template-columns: 1fr;
-    }
-    .sidebar {
-        position: static;
-        height: auto;
-        padding: 16px;
-        gap: 16px;
-    }
-    .nav ul {
-        flex-direction: row;
-        flex-wrap: wrap;
-        gap: 6px;
-    }
-    .nav a {
-        border-left: 0;
-        border-bottom: 3px solid transparent;
-        padding: 8px 12px;
-        font-size: .88rem;
-    }
-    .nav a[aria-current="page"] {
-        border-bottom-color: #5BC0D8;
-    }
     .main {
         padding: 0 20px 40px;
     }
@@ -2960,13 +2937,11 @@ body[data-theme="dark"] .reports-footer {
     border-color: #39495C;
 }
 @media print {
-    .sidebar,
     .topbar,
     .reports-controls,
     .skip-link {
         display: none !important;
     }
-    .layout,
     .main {
         display: block;
         width: 100%;
