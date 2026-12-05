@@ -17,18 +17,95 @@ let resources = [];
 let selectedResourceId = null;
 let selectedFile = null;
 
-function loadResources() {
+async function loadResources() {
     try {
-        const saved = JSON.parse(localStorage.getItem(RESOURCE_STORAGE_KEY) || "[]");
-        return Array.isArray(saved) ? saved : [];
+        // Load resources, checksums, and preservation history
+        const [resourcesResult, checksumsResult, historyResult] =
+            await Promise.all([
+                supabaseClient
+                    .from("resources")
+                    .select("*")
+                    .order("id", { ascending: true }),
+
+                supabaseClient
+                    .from("preservation_checksums")
+                    .select("*"),
+
+                supabaseClient
+                    .from("preservation_history")
+                    .select("*")
+                    .order("checked_at", { ascending: false })
+            ]);
+
+        if (resourcesResult.error) throw resourcesResult.error;
+        if (checksumsResult.error) throw checksumsResult.error;
+        if (historyResult.error) throw historyResult.error;
+
+        // Match checksum records with their resources
+        const checksumsMap = new Map(
+            checksumsResult.data.map(item => [
+                String(item.resource_id),
+                item
+            ])
+        );
+
+        // Group history records by resource
+        const historyMap = new Map();
+
+        historyResult.data.forEach(entry => {
+            const resourceId = String(entry.resource_id);
+
+            if (!historyMap.has(resourceId)) {
+                historyMap.set(resourceId, []);
+            }
+
+            historyMap.get(resourceId).push({
+                id: entry.id,
+                date: entry.checked_at,
+                action: entry.action,
+                result: entry.result,
+                checksum: entry.checksum || ""
+            });
+        });
+
+        // Combine the three tables
+        return resourcesResult.data.map(resource => {
+            const checksumRecord = checksumsMap.get(String(resource.id));
+
+            return {
+                ...resource,
+
+                checksum: checksumRecord?.checksum || "",
+                checksumAlgorithm: checksumRecord?.algorithm || "SHA-256",
+                checksumCreatedAt: checksumRecord?.checksum_created_at || null,
+                lastIntegrityCheck: checksumRecord?.last_checked_at || null,
+                integrityStatus: checksumRecord?.integrity_status || "Not Checked",
+                preservationStatus: checksumRecord?.integrity_status || "Not Checked",
+                fileName: checksumRecord?.file_name || "",
+                latestChecksum: checksumRecord?.latest_checksum || "",
+
+                preservationHistory: historyMap.get(String(resource.id)) || []
+            };
+        });
+
     } catch (error) {
-        console.error("Could not read saved resources:", error);
+        console.error("Could not load preservation data:", error);
+
+        setMessage(
+            "Could not load preservation data from Supabase. Please check your connection and admin access.",
+            "error"
+        );
+
         return [];
     }
 }
 
+// Temporary: existing save function stays until we migrate saving to Supabase
 function saveResources() {
-    localStorage.setItem(RESOURCE_STORAGE_KEY, JSON.stringify(resources));
+    localStorage.setItem(
+        RESOURCE_STORAGE_KEY,
+        JSON.stringify(resources)
+    );
 }
 
 function getIntegrityStatus(resource) {
