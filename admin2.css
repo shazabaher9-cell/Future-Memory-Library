@@ -1006,6 +1006,25 @@
     text-align: center;
     padding: 1.5rem;
     font-size: 0.9rem;
+}
+@media (max-width: 1000px) {
+    .backup-page {
+        padding: 1rem;
+        gap: 1.25rem;
+    }
+    .backup-overview {
+        grid-template-columns: 1fr;
+    }
+    .backup-section {
+        padding: 1rem;
+    }
+    .backup-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+    .backup-btn {
+        width: 100%;
+    }
 }    
 #auth-review-form,
 #auth-event-form,
@@ -1784,199 +1803,3 @@
     }
 }
 
-/* =========================================
-   BACKUP LOCATIONS - RESPONSIVE
-========================================= */
-
-@media (max-width: 768px) {
-
-    /* Backup page spacing */
-    .backup-page {
-        width: 100%;
-        max-width: 100%;
-        padding: 16px;
-        box-sizing: border-box;
-        gap: 20px;
-    }
-
-    /* Backup page heading */
-    .backup-page-header {
-        width: 100%;
-        min-width: 0;
-    }
-
-    .backup-page-header h2 {
-        font-size: 1.5rem;
-        line-height: 1.3;
-    }
-
-    .backup-page-header p {
-        font-size: 0.88rem;
-        line-height: 1.6;
-    }
-
-    /* Overview cards */
-    .backup-overview {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-
-    .backup-stat-card {
-        min-width: 0;
-        padding: 18px;
-    }
-
-    /* Backup sections */
-    .backup-section {
-        width: 100%;
-        min-width: 0;
-        padding: 16px;
-        box-sizing: border-box;
-    }
-
-    .backup-section-heading {
-        align-items: flex-start;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .backup-section-heading h2 {
-        font-size: 1.2rem;
-    }
-
-    .backup-section-heading p {
-        font-size: 0.84rem;
-        line-height: 1.6;
-    }
-
-    /* Backup Locations */
-    .backup-locations-grid {
-        grid-template-columns: 1fr;
-        gap: 14px;
-        width: 100%;
-    }
-
-    .backup-location-card {
-        width: 100%;
-        min-width: 0;
-        padding: 18px;
-        box-sizing: border-box;
-    }
-
-    .backup-location-card h3 {
-        font-size: 1.05rem;
-        overflow-wrap: anywhere;
-    }
-
-    .backup-location-description {
-        font-size: 0.85rem;
-        line-height: 1.65;
-        overflow-wrap: anywhere;
-    }
-
-    .backup-location-details {
-        width: 100%;
-        min-width: 0;
-        gap: 12px;
-    }
-
-    .backup-location-details > div {
-        min-width: 0;
-    }
-
-    .backup-location-details span,
-    .backup-location-details strong {
-        overflow-wrap: anywhere;
-    }
-
-    .backup-location-footer {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* Backup buttons */
-    .backup-btn {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* Restore file input */
-    #restore-backup-file {
-        width: 100%;
-        max-width: 100%;
-        box-sizing: border-box;
-    }
-
-    /* Backup history table */
-    .backup-table-wrapper {
-        width: 100%;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .backup-table {
-        min-width: 580px;
-    }
-
-    /* Recovery information */
-    .recovery-section {
-        width: 100%;
-        box-sizing: border-box;
-    }
-
-    .recovery-content {
-        padding: 20px;
-    }
-
-    .recovery-content h2 {
-        font-size: 1.35rem;
-        line-height: 1.4;
-    }
-
-    .recovery-content p {
-        font-size: 0.87rem;
-        line-height: 1.7;
-        overflow-wrap: anywhere;
-    }
-
-    .recovery-note {
-        padding: 14px;
-    }
-}
-
-/* Extra small phones */
-@media (max-width: 480px) {
-
-    .backup-page {
-        padding: 12px;
-        gap: 16px;
-    }
-
-    .backup-page-header h2 {
-        font-size: 1.3rem;
-    }
-
-    .backup-section {
-        padding: 13px;
-    }
-
-    .backup-location-card {
-        padding: 15px;
-    }
-
-    .backup-stat-card {
-        padding: 15px;
-    }
-
-    .backup-section-tag {
-        font-size: 0.72rem;
-    }
-
-    .recovery-content {
-        padding: 16px;
-    }
-
-    .recovery-content h2 {
-        font-size: 1.2rem;
-    }
-}
