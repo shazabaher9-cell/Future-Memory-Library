@@ -1,5 +1,5 @@
 
-const ADMIN_UID = "99d05869-2c53-4cc8-96d4-e88fb9787ed9";
+const ADMIN_UID = "99d05869-2c53-4cc8-96d4-e88fb9787ed8";
 
 async function checkAdminAccess() {
     try {
