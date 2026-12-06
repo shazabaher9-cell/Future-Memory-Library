@@ -1,34 +1,62 @@
-document.addEventListener("DOMContentLoaded", () => {
-    const STORAGE_KEY = "futureMemoryLibraryResources";
-    const HISTORY_KEY = "futureMemoryLibraryProvenanceHistory";
 
+document.addEventListener("DOMContentLoaded", async () => {
+    let supabase;
     let resources = [];
+    let provenanceRecords = [];
+    let provenanceHistory = [];
     let selectedResourceId = null;
+    let currentUser = null;
+    let isAdmin = false;
 
-    const getResources = () => {
-        try {
-            const data = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-            return Array.isArray(data) ? data : [];
-        } catch {
-            return [];
+    const getClient = () => {
+        const client = window.supabaseClient;
+
+        if (!client) {
+            throw new Error("Supabase client is not available. Check supabase-config.js.");
+        }
+
+        return client;
+    };
+
+    const waitForAdminAccess = async () => {
+        if (window.adminAccessReady) {
+            await window.adminAccessReady;
+        }
+
+        const { data, error } = await supabase.auth.getUser();
+
+        if (error) throw error;
+
+        if (!data.user) {
+            throw new Error("Please log in to access this page.");
+        }
+
+        currentUser = data.user;
+
+        return currentUser;
+    };
+
+    const requireAdmin = () => {
+        const role = String(window.currentAdminRole || "").toLowerCase();
+
+        if (role !== "admin" && role !== "administrator") {
+            throw new Error("Only administrators can make changes.");
         }
     };
 
-    const saveResources = () => {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(resources));
-    };
-
-    const getHistory = () => {
+    const logActivity = async (action, resource, details, status = "Success") => {
         try {
-            const data = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
-            return Array.isArray(data) ? data : [];
-        } catch {
-            return [];
+            if (typeof window.logActivity === "function") {
+                await window.logActivity({
+                    action,
+                    resource,
+                    details,
+                    status
+                });
+            }
+        } catch (error) {
+            console.error("Activity log error:", error);
         }
-    };
-
-    const saveHistory = (history) => {
-        localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
     };
 
     const escapeHTML = (value) => {
@@ -41,14 +69,30 @@ document.addEventListener("DOMContentLoaded", () => {
         })[char]);
     };
 
+    const showMessage = (elementId, message, isError = false) => {
+        const element = document.getElementById(elementId);
+
+        if (!element) return;
+
+        element.textContent = message;
+        element.style.color = isError ? "#B42318" : "#1B6B4A";
+    };
+
     const getSelectedResource = () => {
         return resources.find(resource =>
             String(resource.id) === String(selectedResourceId)
         );
     };
 
+    const getProvenance = (resourceId) => {
+        return provenanceRecords.find(record =>
+            String(record.resource_id) === String(resourceId)
+        ) || {};
+    };
+
     const getStatus = (resource) => {
-        return resource.authenticityStatus || "pending";
+        const record = getProvenance(resource.id);
+        return record.authenticity_status || "pending";
     };
 
     const getStatusLabel = (status) => {
@@ -69,6 +113,133 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         return classes[status] || "status-pending";
+    };
+
+    const getResourceTitle = (resource) => {
+        return resource.title || resource.name || "Untitled Resource";
+    };
+
+    const getResourceFormat = (resource) => {
+        return resource.format || resource.type || "—";
+    };
+
+    const getResourceProvenancePayload = (resource, changes = {}) => {
+        const existing = getProvenance(resource.id);
+
+        return {
+            resource_id: resource.id,
+            authenticity_status:
+                changes.authenticity_status ??
+                existing.authenticity_status ??
+                "pending",
+
+            authenticity_notes:
+                changes.authenticity_notes ??
+                existing.authenticity_notes ??
+                "",
+
+            creator:
+                changes.creator ??
+                existing.creator ??
+                "",
+
+            source_institution:
+                changes.source_institution ??
+                existing.source_institution ??
+                "",
+
+            date_created:
+                changes.date_created ??
+                existing.date_created ??
+                null,
+
+            date_acquired:
+                changes.date_acquired ??
+                existing.date_acquired ??
+                null,
+
+            digitization_date:
+                changes.digitization_date ??
+                existing.digitization_date ??
+                null,
+
+            original_format:
+                changes.original_format ??
+                existing.original_format ??
+                "",
+
+            preservation_format:
+                changes.preservation_format ??
+                existing.preservation_format ??
+                "",
+
+            acquisition_method:
+                changes.acquisition_method ??
+                existing.acquisition_method ??
+                "",
+
+            updated_at: new Date().toISOString(),
+            updated_by: currentUser.id
+        };
+    };
+
+    const insertHistoryEvent = async (resourceId, type, date, description) => {
+        const { error } = await supabase
+            .from("provenance_history")
+            .insert({
+                resource_id: resourceId,
+                event_type: type,
+                event_date: date,
+                description: description,
+                recorded_by: currentUser.id
+            });
+
+        if (error) throw error;
+
+        await loadHistory();
+    };
+
+    const loadResources = async () => {
+        const { data, error } = await supabase
+            .from("resources")
+            .select("*");
+
+        if (error) throw error;
+
+        resources = data || [];
+    };
+
+    const loadProvenance = async () => {
+        const { data, error } = await supabase
+            .from("resource_provenance")
+            .select("*");
+
+        if (error) throw error;
+
+        provenanceRecords = data || [];
+    };
+
+    const loadHistory = async () => {
+        const { data, error } = await supabase
+            .from("provenance_history")
+            .select("*")
+            .order("event_date", { ascending: false })
+            .order("recorded_at", { ascending: false });
+
+        if (error) throw error;
+
+        provenanceHistory = data || [];
+    };
+
+    const loadPageData = async () => {
+        await Promise.all([
+            loadResources(),
+            loadProvenance(),
+            loadHistory()
+        ]);
+
+        updateOverview();
+        renderResourceTable();
     };
 
     function updateOverview() {
@@ -106,11 +277,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
         tableBody.innerHTML = resources.map(resource => {
             const status = getStatus(resource);
-            const provenance = resource.provenance || {};
+            const provenance = getProvenance(resource.id);
+
             const provenanceAvailable = Boolean(
                 provenance.creator ||
-                provenance.sourceInstitution ||
-                provenance.acquisitionMethod
+                provenance.source_institution ||
+                provenance.acquisition_method
             );
 
             return `
@@ -120,34 +292,29 @@ document.addEventListener("DOMContentLoaded", () => {
                             type="button"
                             class="auth-select-resource"
                             data-resource-id="${escapeHTML(resource.id)}">
-                            ${escapeHTML(resource.title || "Untitled Resource")}
+                            ${escapeHTML(getResourceTitle(resource))}
                         </button>
                     </td>
-                    <td>${escapeHTML(resource.format || resource.type || "—")}</td>
+
+                    <td>${escapeHTML(getResourceFormat(resource))}</td>
+
                     <td>
                         <span class="auth-status ${getStatusClass(status)}">
                             ${getStatusLabel(status)}
                         </span>
                     </td>
+
                     <td>${provenanceAvailable ? "Recorded" : "Not Recorded"}</td>
                 </tr>
             `;
         }).join("");
 
         tableBody.querySelectorAll(".auth-select-resource").forEach(button => {
-           button.addEventListener("click", () => {
-    selectedResourceId = button.dataset.resourceId;
-
-    const resource = getSelectedResource();
-
-    document.getElementById("auth-review-status").value =
-        getStatus(resource);
-
-    document.getElementById("auth-review-notes").value =
-        resource.authenticityNotes || "";
-
-    renderSelectedResource();
-});
+            button.addEventListener("click", () => {
+                selectedResourceId = button.dataset.resourceId;
+                updateReviewForm();
+                renderSelectedResource();
+            });
         });
     }
 
@@ -158,6 +325,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const reviewSection = document.createElement("section");
         reviewSection.className = "auth-section";
+        reviewSection.id = "auth-review-section";
+
         reviewSection.innerHTML = `
             <div class="auth-section-heading">
                 <div>
@@ -168,6 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             <form id="auth-review-form">
                 <label for="auth-review-status">Review Result</label>
+
                 <select id="auth-review-status" required>
                     <option value="pending">Pending</option>
                     <option value="verified">Verified</option>
@@ -175,23 +345,31 @@ document.addEventListener("DOMContentLoaded", () => {
                 </select>
 
                 <label for="auth-review-notes">Review Notes</label>
-                <textarea id="auth-review-notes" rows="4"
+
+                <textarea
+                    id="auth-review-notes"
+                    rows="4"
                     placeholder="Describe the review and the evidence examined..."
                     required></textarea>
 
                 <button type="submit" class="auth-action-btn">
                     Save Review
                 </button>
+
                 <p id="auth-review-message" role="status"></p>
             </form>
         `;
 
         tableSection.after(reviewSection);
 
-        const provenanceSection = document.querySelectorAll(".auth-section")[2];
+        const timelineSection = document
+            .querySelector(".provenance-timeline")
+            ?.closest(".auth-section");
 
         const eventSection = document.createElement("section");
         eventSection.className = "auth-section";
+        eventSection.id = "auth-event-section";
+
         eventSection.innerHTML = `
             <div class="auth-section-heading">
                 <div>
@@ -202,6 +380,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             <form id="auth-event-form">
                 <label for="auth-event-type">Event Type</label>
+
                 <select id="auth-event-type" required>
                     <option value="Resource Created">Resource Created</option>
                     <option value="Resource Acquired">Resource Acquired</option>
@@ -213,44 +392,79 @@ document.addEventListener("DOMContentLoaded", () => {
                 </select>
 
                 <label for="auth-event-date">Event Date</label>
+
                 <input type="date" id="auth-event-date" required>
 
                 <label for="auth-event-description">Event Description</label>
-                <textarea id="auth-event-description" rows="3"
+
+                <textarea
+                    id="auth-event-description"
+                    rows="3"
                     placeholder="Describe what happened..."
                     required></textarea>
 
                 <button type="submit" class="auth-action-btn">
                     Add Event
                 </button>
+
                 <p id="auth-event-message" role="status"></p>
             </form>
         `;
 
-        if (provenanceSection) {
-            provenanceSection.after(eventSection);
+        if (timelineSection) {
+            timelineSection.after(eventSection);
         } else {
             reviewSection.after(eventSection);
         }
 
         document.getElementById("auth-review-form")
             .addEventListener("submit", saveReview);
-            document.getElementById("auth-event-form")
+
+        document.getElementById("auth-event-form")
             .addEventListener("submit", addProvenanceEvent);
+
+        if (!isAdmin) {
+            reviewSection.hidden = true;
+            eventSection.hidden = true;
+        }
+    }
+
+    function updateReviewForm() {
+        const resource = getSelectedResource();
+
+        if (!resource) return;
+
+        const record = getProvenance(resource.id);
+
+        document.getElementById("auth-review-status").value =
+            record.authenticity_status || "pending";
+
+        document.getElementById("auth-review-notes").value =
+            record.authenticity_notes || "";
     }
 
     function renderSelectedResource() {
         const resource = getSelectedResource();
 
-        if (!resource) return;
-
-        const provenance = resource.provenance || {};
-
         const recordSection = document.querySelector(".provenance-record");
         const recordHeading = document.querySelector(".auth-record-label");
 
+        if (!resource) {
+            if (recordSection) {
+                recordSection.innerHTML =
+                    "<p>No resource selected. Add a resource to view its provenance record.</p>";
+            }
+
+            renderTimeline(null);
+            return;
+        }
+
+        const provenance = getProvenance(resource.id);
+        const status = getStatus(resource);
+        const title = getResourceTitle(resource);
+
         if (recordHeading) {
-            recordHeading.textContent = resource.title || "Selected Resource";
+            recordHeading.textContent = title;
         }
 
         if (recordSection) {
@@ -258,56 +472,77 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="provenance-record-header">
                     <div>
                         <span class="auth-eyebrow">RESOURCE DETAILS</span>
-                        <h3>${escapeHTML(resource.title || "Untitled Resource")}</h3>
-                        <p>Digital Resource Identifier:
-                            <strong>${escapeHTML(resource.identifier || resource.id)}</strong>
+
+                        <h3>${escapeHTML(title)}</h3>
+
+                        <p>
+                            Digital Resource Identifier:
+                            <strong>
+                                ${escapeHTML(resource.identifier || resource.id)}
+                            </strong>
                         </p>
                     </div>
-                    <span class="auth-status ${getStatusClass(getStatus(resource))}">
-                        ${getStatusLabel(getStatus(resource))}
+
+                    <span class="auth-status ${getStatusClass(status)}">
+                        ${getStatusLabel(status)}
                     </span>
                 </div>
 
                 <div class="provenance-details-grid">
                     ${detail("Original Creator", provenance.creator)}
-                    ${detail("Source Institution", provenance.sourceInstitution)}
-                    ${detail("Date Created", provenance.dateCreated)}
-                    ${detail("Date Acquired", provenance.dateAcquired)}
-                    ${detail("Digitization Date", provenance.digitizationDate)}
-                    ${detail("Original Format", provenance.originalFormat)}
-                    ${detail("Preservation Format", provenance.preservationFormat)}
-                    ${detail("Acquisition Method", provenance.acquisitionMethod)}
-                    ${detail("Review Notes", resource.authenticityNotes)}
+                    ${detail("Source Institution", provenance.source_institution)}
+                    ${detail("Date Created", provenance.date_created)}
+                    ${detail("Date Acquired", provenance.date_acquired)}
+                    ${detail("Digitization Date", provenance.digitization_date)}
+                    ${detail("Original Format", provenance.original_format)}
+                    ${detail("Preservation Format", provenance.preservation_format)}
+                    ${detail("Acquisition Method", provenance.acquisition_method)}
+                    ${detail("Review Notes", provenance.authenticity_notes)}
                 </div>
 
-                <button type="button" class="auth-action-btn" id="edit-provenance">
-                    Edit Provenance Details
-                </button>
+                ${
+                    isAdmin
+                    ? `
+                        <button
+                            type="button"
+                            class="auth-action-btn"
+                            id="edit-provenance">
+                            Edit Provenance Details
+                        </button>
 
-                <form id="provenance-form" hidden>
-                    ${provenanceInput("creator", "Original Creator", provenance.creator)}
-                    ${provenanceInput("sourceInstitution", "Source Institution", provenance.sourceInstitution)}
-                    ${provenanceInput("dateCreated", "Date Created", provenance.dateCreated, "date")}
-                    ${provenanceInput("dateAcquired", "Date Acquired", provenance.dateAcquired, "date")}
-                    ${provenanceInput("digitizationDate", "Digitization Date", provenance.digitizationDate, "date")}
-                    ${provenanceInput("originalFormat", "Original Format", provenance.originalFormat)}
-                    ${provenanceInput("preservationFormat", "Preservation Format", provenance.preservationFormat)}
-                    ${provenanceInput("acquisitionMethod", "Acquisition Method", provenance.acquisitionMethod)}
+                        <form id="provenance-form" hidden>
+                            ${provenanceInput("creator", "Original Creator", provenance.creator)}
+                            ${provenanceInput("sourceInstitution", "Source Institution", provenance.source_institution)}
+                            ${provenanceInput("dateCreated", "Date Created", provenance.date_created, "date")}
+                            ${provenanceInput("dateAcquired", "Date Acquired", provenance.date_acquired, "date")}
+                            ${provenanceInput("digitizationDate", "Digitization Date", provenance.digitization_date, "date")}
+                            ${provenanceInput("originalFormat", "Original Format", provenance.original_format)}
+                            ${provenanceInput("preservationFormat", "Preservation Format", provenance.preservation_format)}
+                            ${provenanceInput("acquisitionMethod", "Acquisition Method", provenance.acquisition_method)}
 
-                    <button type="submit" class="auth-action-btn">Save Provenance</button>
-                    <p id="provenance-message" role="status"></p>
-                </form>
+                            <button type="submit" class="auth-action-btn">
+                                Save Provenance
+                            </button>
+
+                            <p id="provenance-message" role="status"></p>
+                        </form>
+                    `
+                    : ""
+                }
             `;
 
-            document.getElementById("edit-provenance")
-                .addEventListener("click", () => {
-                    document.getElementById("provenance-form").hidden = false;
-                });
+            if (isAdmin) {
+                document.getElementById("edit-provenance")
+                    .addEventListener("click", () => {
+                        document.getElementById("provenance-form").hidden = false;
+                    });
 
-            document.getElementById("provenance-form")
-                .addEventListener("submit", saveProvenance);
+                document.getElementById("provenance-form")
+                    .addEventListener("submit", saveProvenance);
+            }
         }
 
+        updateReviewForm();
         renderTimeline(resource);
     }
 
@@ -319,9 +554,13 @@ document.addEventListener("DOMContentLoaded", () => {
             </div>
         `;
     }
+
     function provenanceInput(name, label, value, type = "text") {
         return `
-            <label for="provenance-${name}">${escapeHTML(label)}</label>
+            <label for="provenance-${name}">
+                ${escapeHTML(label)}
+            </label>
+
             <input
                 type="${type}"
                 id="provenance-${name}"
@@ -330,108 +569,225 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
-    function saveReview(event) {
+    async function saveReview(event) {
         event.preventDefault();
 
         const resource = getSelectedResource();
         const message = document.getElementById("auth-review-message");
 
         if (!resource) {
-            message.textContent = "Select a resource from the table first.";
+            showMessage("auth-review-message",
+                "Select a resource from the table first.", true);
             return;
         }
 
-        const status = document.getElementById("auth-review-status").value;
-        const notes = document.getElementById("auth-review-notes").value.trim();
+        try {
+            requireAdmin();
 
-        resource.authenticityStatus = status;
-        resource.authenticityNotes = notes;
+            const status = document.getElementById("auth-review-status").value;
+            const notes = document.getElementById("auth-review-notes").value.trim();
 
-        saveResources();
+            const payload = getResourceProvenancePayload(resource, {
+                authenticity_status: status,
+                authenticity_notes: notes
+            });
 
-        addHistoryEvent(
-            resource.id,
-            "Authenticity Review",
-            new Date().toISOString().slice(0, 10),
-            `Review result: ${getStatusLabel(status)}. ${notes}`
-        );
+            const { error } = await supabase
+                .from("resource_provenance")
+                .upsert(payload, { onConflict: "resource_id" });
 
-        message.textContent = "Authenticity review saved successfully.";
+            if (error) throw error;
 
-        refreshPageData();
-        renderSelectedResource();
+            const today = new Date().toISOString().slice(0, 10);
+
+            await insertHistoryEvent(
+                resource.id,
+                "Authenticity Review",
+                today,
+                `Review result: ${getStatusLabel(status)}. ${notes}`
+            );
+
+            await logActivity(
+                "Authenticity Review",
+                getResourceTitle(resource),
+                `Review result: ${getStatusLabel(status)}. ${notes}`,
+                "Success"
+            );
+
+            await loadProvenance();
+
+            updateOverview();
+            renderResourceTable();
+            renderSelectedResource();
+
+            showMessage(
+                "auth-review-message",
+                "Authenticity review saved successfully."
+            );
+
+        } catch (error) {
+            console.error("Save review error:", error);
+
+            await logActivity(
+                "Authenticity Review",
+                getResourceTitle(resource),
+                error.message,
+                "Failed"
+            );
+
+            showMessage(
+                "auth-review-message",
+                error.message || "Could not save authenticity review.",
+                true
+            );
+        }
     }
 
-    function saveProvenance(event) {
+    async function saveProvenance(event) {
         event.preventDefault();
 
         const resource = getSelectedResource();
+
         if (!resource) return;
 
-        const form = event.currentTarget;
-        const formData = new FormData(form);
+        try {
+            requireAdmin();
 
-        resource.provenance = resource.provenance || {};
+            const formData = new FormData(event.currentTarget);
 
-        for (const [key, value] of formData.entries()) {
-            resource.provenance[key] = value.trim();
+            const dateValue = (key) => {
+                const value = formData.get(key);
+                return value ? String(value).trim() : null;
+            };
+
+            const payload = getResourceProvenancePayload(resource, {
+                creator: String(formData.get("creator") || "").trim(),
+                source_institution: String(formData.get("sourceInstitution") || "").trim(),
+                date_created: dateValue("dateCreated"),
+                date_acquired: dateValue("dateAcquired"),
+                digitization_date: dateValue("digitizationDate"),
+                original_format: String(formData.get("originalFormat") || "").trim(),
+                preservation_format: String(formData.get("preservationFormat") || "").trim(),
+                acquisition_method: String(formData.get("acquisitionMethod") || "").trim()
+            });
+
+            const { error } = await supabase
+                .from("resource_provenance")
+                .upsert(payload, { onConflict: "resource_id" });
+
+            if (error) throw error;
+
+            const today = new Date().toISOString().slice(0, 10);
+
+            await insertHistoryEvent(
+                resource.id,
+                "Provenance Details Updated",
+                today,
+                "The provenance record was updated."
+            );
+
+            await logActivity(
+                "Provenance Details Updated",
+                getResourceTitle(resource),
+                "The provenance record was updated.",
+                "Success"
+            );
+
+            await loadProvenance();
+
+            updateOverview();
+            renderResourceTable();
+            renderSelectedResource();
+
+            showMessage(
+                "provenance-message",
+                "Provenance details saved successfully."
+            );
+
+        } catch (error) {
+            console.error("Save provenance error:", error);
+
+            await logActivity(
+                "Provenance Details Updated",
+                getResourceTitle(resource),
+                error.message,
+                "Failed"
+            );
+
+            showMessage(
+                "provenance-message",
+                error.message || "Could not save provenance details.",
+                true
+            );
         }
-
-        saveResources();
-
-        addHistoryEvent(
-            resource.id,
-            "Provenance Details Updated",
-            new Date().toISOString().slice(0, 10),
-            "The provenance record was updated."
-        );
-
-        refreshPageData();
-renderSelectedResource();
-
-const message = document.getElementById("provenance-message");
-
-if (message) {
-    message.textContent = "Provenance details saved successfully.";
-}
     }
 
-    function addProvenanceEvent(event) {
+    async function addProvenanceEvent(event) {
         event.preventDefault();
 
         const resource = getSelectedResource();
-        const message = document.getElementById("auth-event-message");
 
         if (!resource) {
-            message.textContent = "Select a resource from the table first.";
+            showMessage(
+                "auth-event-message",
+                "Select a resource from the table first.",
+                true
+            );
             return;
         }
 
-        const type = document.getElementById("auth-event-type").value;
-        const date = document.getElementById("auth-event-date").value;
-        const description = document.getElementById("auth-event-description").value.trim();
+        try {
+            requireAdmin();
 
-        addHistoryEvent(resource.id, type, date, description);
+            const type = document.getElementById("auth-event-type").value;
+            const date = document.getElementById("auth-event-date").value;
+            const description = document
+                .getElementById("auth-event-description")
+                .value.trim();
 
-        message.textContent = "Provenance event added successfully.";
+            if (!date || !description) {
+                throw new Error("Please complete all event fields.");
+            }
 
-        document.getElementById("auth-event-form").reset();
-        renderTimeline(resource);
-    }
+            await insertHistoryEvent(
+                resource.id,
+                type,
+                date,
+                description
+            );
 
-    function addHistoryEvent(resourceId, type, date, description) {
-        const history = getHistory();
+            await logActivity(
+                "Provenance Event Added",
+                getResourceTitle(resource),
+                `${type}: ${description}`,
+                "Success"
+            );
 
-        history.push({
-            id: Date.now().toString(),
-            resourceId: resourceId,
-            type: type,
-            date: date,
-            description: description,
-            recordedAt: new Date().toISOString()
-        });
+            document.getElementById("auth-event-form").reset();
 
-        saveHistory(history);
+            renderTimeline(resource);
+
+            showMessage(
+                "auth-event-message",
+                "Provenance event added successfully."
+            );
+
+        } catch (error) {
+            console.error("Add provenance event error:", error);
+
+            await logActivity(
+                "Provenance Event Added",
+                getResourceTitle(resource),
+                error.message,
+                "Failed"
+            );
+
+            showMessage(
+                "auth-event-message",
+                error.message || "Could not add provenance event.",
+                true
+            );
+        }
     }
 
     function renderTimeline(resource) {
@@ -439,63 +795,97 @@ if (message) {
 
         if (!timeline) return;
 
-        const history = getHistory()
-            .filter(item => String(item.resourceId) === String(resource.id))
-            .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-        if (history.length === 0) {
-            timeline.innerHTML = "<p>No provenance events recorded for this resource.</p>";
+        if (!resource) {
+            timeline.innerHTML =
+                "<p>No provenance events available.</p>";
             return;
         }
+
+        const history = provenanceHistory
+            .filter(item =>
+                String(item.resource_id) === String(resource.id)
+            )
+            .sort((a, b) => {
+                return new Date(b.event_date) - new Date(a.event_date);
+            });
+
+        if (history.length === 0) {
+            timeline.innerHTML =
+                "<p>No provenance events recorded for this resource.</p>";
+            return;
+        }
+
         timeline.innerHTML = history.map(item => `
             <article class="timeline-item">
                 <div class="timeline-marker"></div>
+
                 <div class="timeline-content">
-                    <span class="timeline-date">${escapeHTML(item.date)}</span>
-                    <h3>${escapeHTML(item.type)}</h3>
+                    <span class="timeline-date">
+                        ${escapeHTML(item.event_date)}
+                    </span>
+
+                    <h3>${escapeHTML(item.event_type)}</h3>
+
                     <p>${escapeHTML(item.description)}</p>
                 </div>
             </article>
         `).join("");
     }
 
-    function refreshPageData() {
-        resources = getResources();
-        updateOverview();
-        renderResourceTable();
+    async function initialize() {
+        try {
+            supabase = getClient();
+
+            await waitForAdminAccess();
+
+            const role = String(window.currentAdminRole || "").toLowerCase();
+            isAdmin = role === "admin" || role === "administrator";
+
+            await loadPageData();
+
+            createTools();
+
+            if (resources.length > 0) {
+                selectedResourceId = resources[0].id;
+
+                renderSelectedResource();
+            } else {
+                renderSelectedResource();
+            }
+
+        } catch (error) {
+            console.error("Authenticity page initialization error:", error);
+
+            const tableBody = document.getElementById("auth-table-body");
+
+            if (tableBody) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="4">
+                            Could not load authenticity data:
+                            ${escapeHTML(error.message)}
+                        </td>
+                    </tr>
+                `;
+            }
+
+            const recordSection = document.querySelector(".provenance-record");
+
+            if (recordSection) {
+                recordSection.innerHTML = `
+                    <p>Could not load provenance records.</p>
+                `;
+            }
+
+            const timeline = document.querySelector(".provenance-timeline");
+
+            if (timeline) {
+                timeline.innerHTML = `
+                    <p>Could not load provenance history.</p>
+                `;
+            }
+        }
     }
 
-    function initialize() {
-    resources = getResources();
-
-    createTools();
-    refreshPageData();
-
-    const firstResource = resources[0];
-
-    if (firstResource) {
-        selectedResourceId = firstResource.id;
-        renderSelectedResource();
-
-        document.getElementById("auth-review-status").value =
-            getStatus(firstResource);
-
-        document.getElementById("auth-review-notes").value =
-            firstResource.authenticityNotes || "";
-    } else {
-        const recordSection = document.querySelector(".provenance-record");
-        const timeline = document.querySelector(".provenance-timeline");
-
-        if (recordSection) {
-            recordSection.innerHTML =
-                "<p>No resource selected. Add a resource to view its provenance record.</p>";
-        }
-
-        if (timeline) {
-            timeline.innerHTML =
-                "<p>No provenance events available.</p>";
-        }
-    }
-}
-initialize();
+    await initialize();
 });

@@ -1,82 +1,56 @@
 
-const RESOURCE_STORAGE_KEY = "futureMemoryLibraryResources";
-
 const searchForm = document.querySelector(".search-form");
 const searchInput = document.getElementById("library-search");
+const resourcesGrid = document.getElementById("public-resources-grid");
 
-function getSavedResources() {
-    try {
-        return JSON.parse(
-            localStorage.getItem(RESOURCE_STORAGE_KEY) || "[]"
-        );
-    } catch (error) {
-        console.error("Unable to load resources:", error);
-        return [];
-    }
-}
+async function loadPublicResources() {
+    if (!resourcesGrid) return;
 
-function searchResources(searchTerm) {
-    const resources = getSavedResources();
+    resourcesGrid.innerHTML = "<p>Loading digital resources...</p>";
 
-    const term = searchTerm.trim().toLowerCase();
-
-    if (!term) {
-        return [];
-    }
-
-    return resources.filter((resource) => {
-        const searchableText = [
-            resource.title,
-            resource.creator,
-            resource.type,
-            resource.format,
-            resource.keywords,
-            resource.description
-        ].join(" ").toLowerCase();
-
-        return searchableText.includes(term);
-    });
-}
-
-if (searchForm && searchInput) {
-    searchForm.addEventListener("submit", (event) => {
-        event.preventDefault();
-
-        const searchTerm = searchInput.value.trim();
-
-        if (!searchTerm) {
-            searchInput.focus();
-            return;
-        }
-
-        const results = searchResources(searchTerm);
-
-        console.log("Search results:", results);
-
-        if (results.length === 0) {
-            alert("No matching resources were found.");
-            return;
-        }
-
-        const firstResult = results[0];
-
-        window.location.href =
-    `public-resource-details.html?id=${encodeURIComponent(firstResult.id)}`;
-    });
-}
-async function testSupabaseConnection() {
     const { data, error } = await supabaseClient
-        .from('resources')
-        .select('*')
-        .limit(5);
+        .from("resources")
+        .select("*")
+        .order("created_at", { ascending: false });
 
     if (error) {
-        console.error("Supabase Error:", error);
+        console.error("Error loading resources:", error);
+        resourcesGrid.innerHTML = "<p>Unable to load resources.</p>";
         return;
     }
 
-    console.log("Supabase Connected Successfully!");
-    console.log("Resources:", data);
+    if (!data || data.length === 0) {
+        resourcesGrid.innerHTML = "<p>No resources available yet.</p>";
+        return;
+    }
+
+    resourcesGrid.innerHTML = "";
+
+    data.forEach((resource) => {
+        const card = document.createElement("article");
+        card.className = "card resource";
+
+        const title = document.createElement("h3");
+        title.textContent = resource.title || "Untitled Resource";
+
+        const creator = document.createElement("p");
+        creator.textContent = resource.creator || "Unknown Creator";
+
+        const type = document.createElement("p");
+        type.textContent = resource.type || "Digital Resource";
+
+        const format = document.createElement("span");
+        format.textContent = resource.format || "Unknown Format";
+
+        const link = document.createElement("a");
+        link.href = `public-resource-details.html?id=${encodeURIComponent(resource.id)}`;
+        link.textContent = "View Resource";
+
+        card.append(title, creator, type, format, link);
+        resourcesGrid.appendChild(card);
+    });
 }
 
-testSupabaseConnection();
+if (resourcesGrid) {
+    loadPublicResources();
+}

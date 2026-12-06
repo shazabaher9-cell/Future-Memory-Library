@@ -1,4 +1,4 @@
-const RESOURCE_STORAGE_KEY = "futureMemoryLibraryResources";
+
 const FILE_DB_NAME = "futureMemoryLibraryFiles";
 const FILE_DB_VERSION = 1;
 const FILE_STORE_NAME = "resourceFiles";
@@ -17,42 +17,98 @@ let resources = [];
 let selectedResourceId = null;
 let selectedFile = null;
 
+function getClient() {
+    if (window.supabaseClient) {
+        return window.supabaseClient;
+    }
+
+    if (typeof supabaseClient !== "undefined") {
+        return supabaseClient;
+    }
+
+    throw new Error("Supabase client is not available.");
+}
+
+async function waitForAdminAccess() {
+    if (window.adminAccessReady) {
+        await window.adminAccessReady;
+    }
+
+    const client = getClient();
+    const { data, error } = await client.auth.getUser();
+
+    if (error) throw error;
+
+    if (!data.user) {
+        throw new Error("Please log in before using Preservation Monitoring.");
+    }
+
+    return client;
+}
+
+function requireAdmin() {
+    const role = String(window.currentAdminRole || "").toLowerCase();
+
+    if (role !== "admin" && role !== "administrator") {
+        throw new Error("Only administrators can perform this action.");
+    }
+}
+async function logPreservationActivity(activity) {
+    try {
+        if (typeof window.logActivity === "function") {
+            await window.logActivity(activity);
+        }
+    } catch (error) {
+        console.error("Activity logging failed:", error);
+    }
+}
+
+function setMessage(message, type) {
+    if (!messageElement) return;
+
+    messageElement.textContent = message;
+    messageElement.className =
+        `preservation-message ${type || ""}`.trim();
+}
+
 async function loadResources() {
     try {
-        // Load resources, checksums, and preservation history
-        const [resourcesResult, checksumsResult, historyResult] =
-            await Promise.all([
-                supabaseClient
-                    .from("resources")
-                    .select("*")
-                    .order("id", { ascending: true }),
+        const client = getClient();
 
-                supabaseClient
-                    .from("preservation_checksums")
-                    .select("*"),
+        const [
+            resourcesResult,
+            checksumsResult,
+            historyResult
+        ] = await Promise.all([
+            client
+                .from("resources")
+                .select("*")
+                .order("id", { ascending: true }),
 
-                supabaseClient
-                    .from("preservation_history")
-                    .select("*")
-                    .order("checked_at", { ascending: false })
-            ]);
+            client
+                .from("preservation_checksums")
+                .select("*"),
+
+            client
+                .from("preservation_history")
+                .select("*")
+                .order("checked_at", { ascending: false })
+        ]);
 
         if (resourcesResult.error) throw resourcesResult.error;
         if (checksumsResult.error) throw checksumsResult.error;
         if (historyResult.error) throw historyResult.error;
 
-        // Match checksum records with their resources
         const checksumsMap = new Map(
-            checksumsResult.data.map(item => [
+            (checksumsResult.data || []).map(item => [
                 String(item.resource_id),
                 item
             ])
         );
 
-        // Group history records by resource
         const historyMap = new Map();
 
-        historyResult.data.forEach(entry => {
+        (historyResult.data || []).forEach(entry => {
             const resourceId = String(entry.resource_id);
 
             if (!historyMap.has(resourceId)) {
@@ -68,23 +124,29 @@ async function loadResources() {
             });
         });
 
-        // Combine the three tables
-        return resourcesResult.data.map(resource => {
-            const checksumRecord = checksumsMap.get(String(resource.id));
+        return (resourcesResult.data || []).map(resource => {
+            const checksumRecord = checksumsMap.get(
+                String(resource.id)
+            );
 
             return {
                 ...resource,
 
                 checksum: checksumRecord?.checksum || "",
                 checksumAlgorithm: checksumRecord?.algorithm || "SHA-256",
-                checksumCreatedAt: checksumRecord?.checksum_created_at || null,
-                lastIntegrityCheck: checksumRecord?.last_checked_at || null,
-                integrityStatus: checksumRecord?.integrity_status || "Not Checked",
-                preservationStatus: checksumRecord?.integrity_status || "Not Checked",
+                checksumCreatedAt:
+                    checksumRecord?.checksum_created_at || null,
+                lastIntegrityCheck:
+                    checksumRecord?.last_checked_at || null,
+                integrityStatus:
+                    checksumRecord?.integrity_status || "Not Checked",
+                preservationStatus:
+                    checksumRecord?.integrity_status || "Not Checked",
                 fileName: checksumRecord?.file_name || "",
                 latestChecksum: checksumRecord?.latest_checksum || "",
 
-                preservationHistory: historyMap.get(String(resource.id)) || []
+                preservationHistory:
+                    historyMap.get(String(resource.id)) || []
             };
         });
 
@@ -92,7 +154,7 @@ async function loadResources() {
         console.error("Could not load preservation data:", error);
 
         setMessage(
-            "Could not load preservation data from Supabase. Please check your connection and admin access.",
+            "Could not load preservation data from Supabase. Please check your connection and permissions.",
             "error"
         );
 
@@ -100,20 +162,18 @@ async function loadResources() {
     }
 }
 
-// Temporary: existing save function stays until we migrate saving to Supabase
-function saveResources() {
-    localStorage.setItem(
-        RESOURCE_STORAGE_KEY,
-        JSON.stringify(resources)
-    );
-}
-
 function getIntegrityStatus(resource) {
-    if (resource.integrityStatus === "Verified" || resource.preservationStatus === "Verified") {
+    if (
+        resource.integrityStatus === "Verified" ||
+        resource.preservationStatus === "Verified"
+    ) {
         return "Verified";
     }
 
-    if (resource.integrityStatus === "Needs Review" || resource.preservationStatus === "Needs Review") {
+    if (
+        resource.integrityStatus === "Needs Review" ||
+        resource.preservationStatus === "Needs Review"
+    ) {
         return "Needs Review";
     }
 
@@ -143,13 +203,18 @@ function shortenChecksum(value) {
 }
 
 function updateOverview() {
-    document.getElementById("pres-total").textContent = resources.length;
+    document.getElementById("pres-total").textContent =
+        resources.length;
 
     document.getElementById("pres-verified").textContent =
-        resources.filter(resource => getIntegrityStatus(resource) === "Verified").length;
+        resources.filter(
+            resource => getIntegrityStatus(resource) === "Verified"
+        ).length;
 
     document.getElementById("pres-review").textContent =
-        resources.filter(resource => getIntegrityStatus(resource) === "Needs Review").length;
+        resources.filter(
+            resource => getIntegrityStatus(resource) === "Needs Review"
+        ).length;
 
     document.getElementById("pres-unchecked").textContent =
         resources.filter(resource => !resource.checksum).length;
@@ -190,13 +255,15 @@ function renderResources() {
         const statusCell = document.createElement("td");
         const badge = document.createElement("span");
 
-        badge.className = `preservation-status ${getStatusClass(status)}`;
-        badge.textContent = status;
+        badge.className =
+            `preservation-status ${getStatusClass(status)}`;
 
+        badge.textContent = status;
         statusCell.appendChild(badge);
 
         const dateCell = document.createElement("td");
         dateCell.textContent = formatDate(resource.lastIntegrityCheck);
+
         const actionCell = document.createElement("td");
         const selectButton = document.createElement("button");
 
@@ -233,7 +300,9 @@ function selectResource(resourceId) {
 
     fileInput.value = "";
 
-    const resource = resources.find(item => item.id === selectedResourceId);
+    const resource = resources.find(
+        item => String(item.id) === String(selectedResourceId)
+    );
 
     if (!resource) return;
 
@@ -268,13 +337,6 @@ function selectResource(resourceId) {
     });
 }
 
-function setMessage(message, type) {
-    messageElement.textContent = message;
-    messageElement.className = `preservation-message ${type || ""}.trim()`;
-}
-
-
-
 function openFileDatabase() {
     return new Promise((resolve, reject) => {
         if (!("indexedDB" in window)) {
@@ -282,7 +344,10 @@ function openFileDatabase() {
             return;
         }
 
-        const request = indexedDB.open(FILE_DB_NAME, FILE_DB_VERSION);
+        const request = indexedDB.open(
+            FILE_DB_NAME,
+            FILE_DB_VERSION
+        );
 
         request.onupgradeneeded = event => {
             const database = event.target.result;
@@ -297,7 +362,10 @@ function openFileDatabase() {
         request.onsuccess = () => resolve(request.result);
 
         request.onerror = () => {
-            reject(request.error || new Error("Could not open file storage."));
+            reject(
+                request.error ||
+                new Error("Could not open file storage.")
+            );
         };
     });
 }
@@ -333,6 +401,11 @@ async function saveFileForResource(resourceId, file) {
                 new Error("Could not save the file.")
             );
         };
+
+        transaction.onabort = () => {
+            database.close();
+            reject(new Error("File storage transaction was cancelled."));
+        };
     });
 }
 
@@ -348,7 +421,8 @@ async function getStoredFile(resourceId) {
         const request = transaction
             .objectStore(FILE_STORE_NAME)
             .get(resourceId);
-            request.onsuccess = () => {
+
+        request.onsuccess = () => {
             database.close();
             resolve(request.result || null);
         };
@@ -373,7 +447,7 @@ async function calculateSHA256(file) {
 
     const fileBuffer = await file.arrayBuffer();
 
-    const hashBuffer = await crypto.subtle.digest(
+    const hashBuffer = await window.crypto.subtle.digest(
         "SHA-256",
         fileBuffer
     );
@@ -383,34 +457,39 @@ async function calculateSHA256(file) {
         .join("");
 }
 
+async function addHistoryEntry(
+    resource,
+    action,
+    result,
+    checksum
+) {
+    const client = getClient();
 
-function addHistoryEntry(resource, action, result, checksum) {
+    const historyRecord = {
+        resource_id: resource.id,
+        action,
+        result,
+        checksum: checksum || "",
+        checked_at: new Date().toISOString()
+    };
+
+    const { error } = await client
+        .from("preservation_history")
+        .insert(historyRecord);
+
+    if (error) throw error;
+
     if (!Array.isArray(resource.preservationHistory)) {
         resource.preservationHistory = [];
     }
 
     resource.preservationHistory.unshift({
-        id: crypto.randomUUID
-            ? crypto.randomUUID()
-            : `${Date.now()}-${Math.random()}`,
-
-        date: new Date().toISOString(),
+        id: `local-${Date.now()}`,
+        date: historyRecord.checked_at,
         action,
         result,
         checksum: checksum || ""
     });
-
-    const allHistory = resources.flatMap(item =>
-        (item.preservationHistory || []).map(entry => ({
-            ...entry,
-            resourceTitle: item.title || "Untitled Resource"
-        }))
-    );
-
-    localStorage.setItem(
-        "futureMemoryLibraryPreservationHistory",
-        JSON.stringify(allHistory)
-    );
 }
 
 function renderHistory() {
@@ -447,7 +526,6 @@ function renderHistory() {
             }`;
 
         resultBadge.textContent = entry.result;
-
         resultCell.appendChild(resultBadge);
 
         const checksumCell = document.createElement("td");
@@ -467,10 +545,9 @@ function renderHistory() {
     historyEmptyState.hidden = allHistory.length > 0;
 }
 
-
 async function createInitialChecksum() {
     const resource = resources.find(
-        item => item.id === selectedResourceId
+        item => String(item.id) === String(selectedResourceId)
     );
 
     if (!resource || !selectedFile) return;
@@ -481,26 +558,54 @@ async function createInitialChecksum() {
     setMessage("Calculating SHA-256 checksum...", "info");
 
     try {
+        const client = await waitForAdminAccess();
+        requireAdmin();
         const checksum = await calculateSHA256(selectedFile);
-
-        resource.checksum = checksum;
-        resource.checksumAlgorithm = "SHA-256";
-        resource.checksumCreatedAt = new Date().toISOString();
-        resource.lastIntegrityCheck = new Date().toISOString();
-        resource.integrityStatus = "Verified";
-        resource.preservationStatus = "Verified";
-        resource.fileName = selectedFile.name;
+        const now = new Date().toISOString();
 
         await saveFileForResource(resource.id, selectedFile);
 
-        addHistoryEntry(
+        const checksumRecord = {
+            resource_id: resource.id,
+            checksum,
+            algorithm: "SHA-256",
+            checksum_created_at: now,
+            last_checked_at: now,
+            integrity_status: "Verified",
+            file_name: selectedFile.name,
+            latest_checksum: checksum
+        };
+
+        const { error: checksumError } = await client
+            .from("preservation_checksums")
+            .upsert(checksumRecord, {
+                onConflict: "resource_id"
+            });
+
+        if (checksumError) throw checksumError;
+
+        await addHistoryEntry(
             resource,
             "Initial Checksum Created",
             "Baseline Created",
             checksum
         );
 
-        saveResources();
+        resource.checksum = checksum;
+        resource.checksumAlgorithm = "SHA-256";
+        resource.checksumCreatedAt = now;
+        resource.lastIntegrityCheck = now;
+        resource.integrityStatus = "Verified";
+        resource.preservationStatus = "Verified";
+        resource.fileName = selectedFile.name;
+        resource.latestChecksum = checksum;
+
+        await logPreservationActivity({
+            action: "Initial Checksum Created",
+            resource: resource.title || "Untitled Resource",
+            details: "A SHA-256 baseline checksum was created successfully.",
+            status: "Success"
+        });
 
         document.getElementById("pres-saved-checksum").textContent =
             checksum;
@@ -523,22 +628,28 @@ async function createInitialChecksum() {
         verifyButton.disabled = false;
 
     } catch (error) {
-        console.error(error);
+        console.error("Checksum creation failed:", error);
+
+        await logPreservationActivity({
+            action: "Initial Checksum Creation Failed",
+            resource: resource.title || "Untitled Resource",
+            details: error.message || "The checksum could not be created.",
+            status: "Failed"
+        });
 
         setMessage(
             error.message || "The checksum could not be created.",
             "error"
         );
 
-        createButton.disabled = false;
+        createButton.disabled = Boolean(resource.checksum);
         verifyButton.disabled = !resource.checksum;
     }
 }
 
-
 async function verifyIntegrity() {
     const resource = resources.find(
-        item => item.id === selectedResourceId
+        item => String(item.id) === String(selectedResourceId)
     );
 
     if (!resource || !resource.checksum) return;
@@ -549,6 +660,8 @@ async function verifyIntegrity() {
     setMessage("Verifying file integrity...", "info");
 
     try {
+        const client = await waitForAdminAccess();
+requireAdmin();
         let fileToCheck = selectedFile;
 
         if (!fileToCheck) {
@@ -566,32 +679,52 @@ async function verifyIntegrity() {
         }
 
         const newChecksum = await calculateSHA256(fileToCheck);
-
         const isMatch = newChecksum === resource.checksum;
+        const now = new Date().toISOString();
 
-        resource.lastIntegrityCheck = new Date().toISOString();
-        resource.latestChecksum = newChecksum;
-
-        resource.integrityStatus = isMatch
+        const newStatus = isMatch
             ? "Verified"
             : "Needs Review";
 
-        resource.preservationStatus = resource.integrityStatus;
+        const { error: updateError } = await client
+            .from("preservation_checksums")
+            .update({
+                last_checked_at: now,
+                latest_checksum: newChecksum,
+                integrity_status: newStatus
+            })
+            .eq("resource_id", resource.id);
 
-        addHistoryEntry(
+        if (updateError) throw updateError;
+
+        await addHistoryEntry(
             resource,
             "Integrity Verification",
             isMatch ? "Verified" : "Checksum Mismatch",
             newChecksum
         );
 
-        saveResources();
+        resource.lastIntegrityCheck = now;
+        resource.latestChecksum = newChecksum;
+        resource.integrityStatus = newStatus;
+        resource.preservationStatus = newStatus;
+
+        await logPreservationActivity({
+            action: isMatch
+                ? "Integrity Verification"
+                : "Checksum Mismatch Detected",
+            resource: resource.title || "Untitled Resource",
+            details: isMatch
+                ? "The calculated SHA-256 checksum matches the saved baseline."
+                : "The calculated SHA-256 checksum does not match the saved baseline.",
+            status: isMatch ? "Success" : "Failed"
+        });
 
         document.getElementById("pres-current-checksum").textContent =
             newChecksum;
 
         document.getElementById("pres-selected-status").textContent =
-            resource.integrityStatus;
+            newStatus;
 
         if (isMatch) {
             setMessage(
@@ -609,7 +742,14 @@ async function verifyIntegrity() {
         renderHistory();
 
     } catch (error) {
-        console.error(error);
+        console.error("Integrity verification failed:", error);
+
+        await logPreservationActivity({
+            action: "Integrity Verification Failed",
+            resource: resource.title || "Untitled Resource",
+            details: error.message || "Integrity verification failed.",
+            status: "Failed"
+        });
 
         setMessage(
             error.message || "Integrity verification failed.",
@@ -618,7 +758,7 @@ async function verifyIntegrity() {
 
     } finally {
         const currentResource = resources.find(
-            item => item.id === selectedResourceId
+            item => String(item.id) === String(selectedResourceId)
         );
 
         createButton.disabled =
@@ -629,14 +769,14 @@ async function verifyIntegrity() {
     }
 }
 
-
 fileInput.addEventListener("change", event => {
     selectedFile =
         event.target.files && event.target.files[0]
             ? event.target.files[0]
             : null;
-            const resource = resources.find(
-        item => item.id === selectedResourceId
+
+    const resource = resources.find(
+        item => String(item.id) === String(selectedResourceId)
     );
 
     if (!resource) {
@@ -663,34 +803,31 @@ fileInput.addEventListener("change", event => {
     );
 });
 
-
-createButton.addEventListener(
-    "click",
-    createInitialChecksum
-);
-
-verifyButton.addEventListener(
-    "click",
-    verifyIntegrity
-);
-
-searchInput.addEventListener(
-    "input",
-    renderResources
-);
-
-/* Initial page loading */
+createButton.addEventListener("click", createInitialChecksum);
+verifyButton.addEventListener("click", verifyIntegrity);
+searchInput.addEventListener("input", renderResources);
 
 async function initializePreservationPage() {
-    resources = await loadResources();
+    try {
+        await waitForAdminAccess();
 
-    renderResources();
-    renderHistory();
+        resources = await loadResources();
 
-    if (resources.length === 0) {
+        renderResources();
+        renderHistory();
+
+        if (resources.length === 0) {
+            setMessage(
+                "There are no saved resources yet. Add resources from the Digital Resources page first.",
+                "info"
+            );
+        }
+    } catch (error) {
+        console.error("Preservation page initialization failed:", error);
+
         setMessage(
-            "There are no saved resources yet. Add resources from the Digital Resources page first.",
-            "info"
+            error.message || "Could not initialize Preservation Monitoring.",
+            "error"
         );
     }
 }
