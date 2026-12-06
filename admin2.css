@@ -1803,3 +1803,31 @@
     }
 }
 
+/* Backup page - Mobile layout fix */
+@media (max-width: 768px) {
+    .backup-locations-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 16px;
+        width: 100%;
+    }
+
+    .backup-location-card {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .backup-location-details {
+        min-width: 0;
+        width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .backup-location-card * {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+

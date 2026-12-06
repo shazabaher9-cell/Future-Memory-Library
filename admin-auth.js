@@ -62,3 +62,23 @@ supabaseClient.auth.onAuthStateChange((event) => {
         window.location.replace("admin-login.html");
     }
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    const nav = document.querySelector(".nav");
+
+    if (!nav) return;
+
+    const savedScroll = sessionStorage.getItem("adminNavScroll");
+
+    if (savedScroll !== null) {
+        nav.scrollLeft = Number(savedScroll);
+    }
+
+    nav.addEventListener("click", (event) => {
+        const link = event.target.closest("a");
+
+        if (!link) return;
+
+        sessionStorage.setItem("adminNavScroll", nav.scrollLeft);
+    });
+});
