@@ -18,6 +18,8 @@ let hashHistory = [];
 
 let databasePromise = null;
 let fileDatabaseAvailable = false;
+
+
 // ==========================================
 // HASH ACTIVITY LOG INTEGRATION
 // ==========================================
@@ -50,6 +52,7 @@ async function logHashActivity(
         );
     }
 }
+
 
 // ==========================================
 // PAGE INITIALIZATION
@@ -264,8 +267,6 @@ async function loadData() {
                 resourceTitle:
                     resource?.title || "Unknown Resource",
 
-                // The history table stores the calculated checksum,
-                // not a separate original baseline for each event.
                 originalHash:
                     resource?.originalHash || "",
 
@@ -702,7 +703,6 @@ function getStatus(resource) {
         return "unregistered";
     }
 
-    // Check missing before changed.
     if (resource.hashStatus === "missing") {
         return "missing";
     }
@@ -1225,12 +1225,14 @@ async function registerOriginalHash() {
         );
 
 
-                await logHashActivity(
+        // Record registration in the Activity Log.
+        await logHashActivity(
             "Original Hash Registered",
             getResourceName(resource),
             `Original SHA-256 hash registered successfully. File: ${file.name}`,
             "Success"
         );
+
 
         showNotice(
             "Original hash saved successfully."
@@ -1247,12 +1249,14 @@ async function registerOriginalHash() {
             "Unable to register original hash:",
             error
         );
+
         await logHashActivity(
             "Original Hash Registration",
             getResourceName(resource),
             error.message || "Hash registration failed.",
             "Failed"
         );
+
         showMessage(
             message,
             error.message || "Unable to register the original hash.",
@@ -1579,6 +1583,10 @@ async function runIntegrityCheck(checkType = "manual") {
     const button =
         document.getElementById("run-hash-check");
 
+    if (!button) {
+        return;
+    }
+
 
     button.disabled = true;
 
@@ -1613,7 +1621,7 @@ async function runIntegrityCheck(checkType = "manual") {
         }
 
 
-                for (const resource of registeredResources) {
+        for (const resource of registeredResources) {
 
             const result =
                 await checkOneResource(resource, checkType);
@@ -1625,7 +1633,9 @@ async function runIntegrityCheck(checkType = "manual") {
                     ? "Scheduled Integrity Check"
                     : "Manual Integrity Check";
 
+
             if (result === "verified") {
+
                 verified++;
 
                 await logHashActivity(
@@ -1634,9 +1644,9 @@ async function runIntegrityCheck(checkType = "manual") {
                     "Integrity check completed successfully. The calculated SHA-256 hash matches the original hash.",
                     "Success"
                 );
-            }
 
-            else if (result === "changed") {
+            } else if (result === "changed") {
+
                 changed++;
 
                 await logHashActivity(
@@ -1645,9 +1655,9 @@ async function runIntegrityCheck(checkType = "manual") {
                     "Integrity check detected a hash mismatch. The resource requires review.",
                     "Success"
                 );
-            }
 
-            else if (result === "missing") {
+            } else if (result === "missing") {
+
                 missing++;
 
                 await logHashActivity(
@@ -1656,9 +1666,9 @@ async function runIntegrityCheck(checkType = "manual") {
                     "Integrity check detected that the original file is missing from local storage.",
                     "Success"
                 );
-            }
 
-            else if (result === "error") {
+            } else if (result === "error") {
+
                 errors++;
 
                 await logHashActivity(
@@ -1669,6 +1679,7 @@ async function runIntegrityCheck(checkType = "manual") {
                 );
             }
 
+
             if (
                 result === "verified" ||
                 result === "changed" ||
@@ -1677,6 +1688,17 @@ async function runIntegrityCheck(checkType = "manual") {
                 checked++;
             }
         }
+
+
+        // Record one summary entry after the complete check.
+        await logHashActivity(
+            checkType === "scheduled"
+                ? "Scheduled Hash Check Completed"
+                : "Manual Hash Check Completed",
+            "Hash Management",
+            `Checked: ${checked} | Verified: ${verified} | Changed: ${changed} | Missing: ${missing} | Errors: ${errors}`,
+            errors > 0 ? "Failed" : "Success"
+        );
 
 
         renderEverything();
@@ -1694,6 +1716,13 @@ async function runIntegrityCheck(checkType = "manual") {
         console.error(
             "Integrity check failed:",
             error
+        );
+
+        await logHashActivity(
+            "Integrity Check Failed",
+            "Hash Management",
+            error.message || "The integrity check could not be completed.",
+            "Failed"
         );
 
         showNotice(
@@ -1975,14 +2004,7 @@ function showNotice(message) {
     }, 6000);
 }
 
-        await logHashActivity(
-            checkType === "scheduled"
-                ? "Scheduled Hash Check Completed"
-                : "Manual Hash Check Completed",
-            "Hash Management",
-            `Checked: ${checked} | Verified: ${verified} | Changed: ${changed} | Missing: ${missing} | Errors: ${errors}`,
-            errors > 0 ? "Failed" : "Success"
-        );
+
 // ==========================================
 // RENDER EVERYTHING
 // ==========================================
