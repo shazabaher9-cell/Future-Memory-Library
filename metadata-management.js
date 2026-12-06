@@ -375,14 +375,30 @@ metadataForm.addEventListener("submit", async event => {
         );
 
         showResourceDetails(savedResource, false);
-        displayResources();
+displayResources();
 
-        metadataMessage.textContent =
-            "Metadata updated successfully in Supabase.";
-        metadataMessage.className = "success";
+if (typeof window.logActivity === "function") {
+    await window.logActivity({
+        action: "Metadata Updated",
+        resource: savedResource.title,
+        details: "Metadata records were successfully updated.",
+        status: "Success"
+    });
+}
+
+metadataMessage.textContent =
+    "Metadata updated successfully in Supabase.";
+metadataMessage.className = "success";
 
     } catch (error) {
-        console.error("Unable to update metadata:", error);
+        if (typeof window.logActivity === "function") {
+    await window.logActivity({
+        action: "Metadata Update Failed",
+        resource: originalResource?.title || "Unknown resource",
+        details: error.message || "Metadata update failed.",
+        status: "Failed"
+    });
+}
 
         metadataMessage.textContent =
             "Unable to save changes. Check Supabase permissions.";
