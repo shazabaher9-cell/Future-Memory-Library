@@ -18,7 +18,38 @@ let hashHistory = [];
 
 let databasePromise = null;
 let fileDatabaseAvailable = false;
+// ==========================================
+// HASH ACTIVITY LOG INTEGRATION
+// ==========================================
 
+async function logHashActivity(
+    action,
+    resource,
+    details,
+    status = "Success"
+) {
+    try {
+        if (typeof window.logActivity !== "function") {
+            console.error(
+                "Activity Log is not available. Check script loading order."
+            );
+            return;
+        }
+
+        await window.logActivity({
+            action: action,
+            resource: resource,
+            details: details,
+            status: status
+        });
+
+    } catch (error) {
+        console.error(
+            "Unable to record Hash Activity:",
+            error
+        );
+    }
+}
 
 // ==========================================
 // PAGE INITIALIZATION
@@ -1194,10 +1225,16 @@ async function registerOriginalHash() {
         );
 
 
+                await logHashActivity(
+            "Original Hash Registered",
+            getResourceName(resource),
+            `Original SHA-256 hash registered successfully. File: ${file.name}`,
+            "Success"
+        );
+
         showNotice(
             "Original hash saved successfully."
         );
-
 
         renderEverything();
 
@@ -1210,7 +1247,12 @@ async function registerOriginalHash() {
             "Unable to register original hash:",
             error
         );
-
+        await logHashActivity(
+            "Original Hash Registration",
+            getResourceName(resource),
+            error.message || "Hash registration failed.",
+            "Failed"
+        );
         showMessage(
             message,
             error.message || "Unable to register the original hash.",
@@ -1571,20 +1613,61 @@ async function runIntegrityCheck(checkType = "manual") {
         }
 
 
-        for (const resource of registeredResources) {
+                for (const resource of registeredResources) {
 
             const result =
                 await checkOneResource(resource, checkType);
 
+            const resourceName = getResourceName(resource);
 
-            if (result === "verified") verified++;
+            const checkLabel =
+                checkType === "scheduled"
+                    ? "Scheduled Integrity Check"
+                    : "Manual Integrity Check";
 
-            if (result === "changed") changed++;
+            if (result === "verified") {
+                verified++;
 
-            if (result === "missing") missing++;
+                await logHashActivity(
+                    checkLabel,
+                    resourceName,
+                    "Integrity check completed successfully. The calculated SHA-256 hash matches the original hash.",
+                    "Success"
+                );
+            }
 
-            if (result === "error") errors++;
+            else if (result === "changed") {
+                changed++;
 
+                await logHashActivity(
+                    checkLabel,
+                    resourceName,
+                    "Integrity check detected a hash mismatch. The resource requires review.",
+                    "Success"
+                );
+            }
+
+            else if (result === "missing") {
+                missing++;
+
+                await logHashActivity(
+                    checkLabel,
+                    resourceName,
+                    "Integrity check detected that the original file is missing from local storage.",
+                    "Success"
+                );
+            }
+
+            else if (result === "error") {
+                errors++;
+
+                await logHashActivity(
+                    checkLabel,
+                    resourceName,
+                    "Integrity check failed. Please review the error in the browser console.",
+                    "Failed"
+                );
+            }
 
             if (
                 result === "verified" ||
@@ -1892,7 +1975,14 @@ function showNotice(message) {
     }, 6000);
 }
 
-
+        await logHashActivity(
+            checkType === "scheduled"
+                ? "Scheduled Hash Check Completed"
+                : "Manual Hash Check Completed",
+            "Hash Management",
+            `Checked: ${checked} | Verified: ${verified} | Changed: ${changed} | Missing: ${missing} | Errors: ${errors}`,
+            errors > 0 ? "Failed" : "Success"
+        );
 // ==========================================
 // RENDER EVERYTHING
 // ==========================================
