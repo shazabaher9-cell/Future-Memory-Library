@@ -183,17 +183,17 @@ resourceForm.addEventListener("submit", async (event) => {
         const savedResource = result.data || resourceData;
 
         if (typeof window.logActivity === "function") {
-            window.logActivity({
-                action: editingResourceId
-                    ? "Resource Updated"
-                    : "Resource Added",
-                resource: savedResource.title,
-                details: editingResourceId
-                    ? "A digital resource was updated."
-                    : "A new digital resource was added to the collection.",
-                status: "Success"
-            });
-        }
+    await window.logActivity({
+        action: editingResourceId
+            ? "Resource Updated"
+            : "Resource Added",
+        resource: savedResource.title,
+        details: editingResourceId
+            ? "A digital resource was updated."
+            : "A new digital resource was added to the collection.",
+        status: "Success"
+    });
+}
 
         showFormAlert(
             editingResourceId
@@ -214,7 +214,16 @@ resourceForm.addEventListener("submit", async (event) => {
 
     } catch (error) {
         console.error("Unable to save resource:", error);
-
+if (typeof window.logActivity === "function") {
+    await window.logActivity({
+        action: editingResourceId
+            ? "Resource Update Failed"
+            : "Resource Addition Failed",
+        resource: document.getElementById("f-title").value.trim() || "Unknown resource",
+        details: error.message || "The resource could not be saved.",
+        status: "Failed"
+    });
+}
         showFormAlert(
             error.message || "Unable to save this resource. Please try again.",
             "error"
