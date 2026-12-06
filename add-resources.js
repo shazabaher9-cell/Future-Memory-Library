@@ -170,10 +170,12 @@ resourceForm.addEventListener("submit", async (event) => {
             result = await supabaseClient
     .from("resources")
     .insert({
-        ...resourceData,
-        integrity_status: "Not Checked",
-        metadata_status: "Incomplete"
-    });
+    ...resourceData,
+    integrity_status: "Not Checked",
+    metadata_status: "Incomplete"
+})
+.select()
+.single();
         }
 
         if (result.error) {
