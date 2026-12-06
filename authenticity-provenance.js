@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     let resources = [];
     let provenanceRecords = [];
     let provenanceHistory = [];
+    let checksumRecords = [];
     let selectedResourceId = null;
     let currentUser = null;
     let isAdmin = false;
@@ -90,6 +91,38 @@ document.addEventListener("DOMContentLoaded", async () => {
         ) || {};
     };
 
+    // Get the checksum record for each resource
+    const getChecksum = (resourceId) => {
+        return checksumRecords.find(record =>
+            String(record.resource_id) === String(resourceId)
+        ) || {};
+    };
+
+    // Technical file integrity status
+    const getIntegrityStatus = (resource) => {
+        const record = getChecksum(resource.id);
+
+        const status = String(record.integrity_status || "")
+            .trim()
+            .toLowerCase();
+
+        if (status === "verified") return "verified";
+        if (status === "needs review") return "review";
+
+        return "pending";
+    };
+
+    const getIntegrityLabel = (status) => {
+        const labels = {
+            verified: "Verified",
+            pending: "Not Checked",
+            review: "Needs Review"
+        };
+
+        return labels[status] || "Not Checked";
+    };
+
+    // Authenticity review status
     const getStatus = (resource) => {
         const record = getProvenance(resource.id);
         return record.authenticity_status || "pending";
@@ -128,6 +161,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         return {
             resource_id: resource.id,
+
             authenticity_status:
                 changes.authenticity_status ??
                 existing.authenticity_status ??
@@ -199,6 +233,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         await loadHistory();
     };
 
+    // Load resources
     const loadResources = async () => {
         const { data, error } = await supabase
             .from("resources")
@@ -209,6 +244,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         resources = data || [];
     };
 
+    // Load authenticity and provenance records
     const loadProvenance = async () => {
         const { data, error } = await supabase
             .from("resource_provenance")
@@ -219,6 +255,18 @@ document.addEventListener("DOMContentLoaded", async () => {
         provenanceRecords = data || [];
     };
 
+    // Load technical integrity records from Hash Management
+    const loadChecksums = async () => {
+        const { data, error } = await supabase
+            .from("preservation_checksums")
+            .select("resource_id, integrity_status, checksum, last_checked_at");
+
+        if (error) throw error;
+
+        checksumRecords = data || [];
+    };
+
+    // Load provenance history
     const loadHistory = async () => {
         const { data, error } = await supabase
             .from("provenance_history")
@@ -231,10 +279,12 @@ document.addEventListener("DOMContentLoaded", async () => {
         provenanceHistory = data || [];
     };
 
+    // Load all page data
     const loadPageData = async () => {
         await Promise.all([
             loadResources(),
             loadProvenance(),
+            loadChecksums(),
             loadHistory()
         ]);
 
@@ -245,6 +295,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     function updateOverview() {
         const total = resources.length;
 
+        // These counters represent authenticity reviews only
         const verified = resources.filter(resource =>
             getStatus(resource) === "verified"
         ).length;
@@ -253,12 +304,18 @@ document.addEventListener("DOMContentLoaded", async () => {
             getStatus(resource) !== "verified"
         ).length;
 
-        document.getElementById("auth-total").textContent = total;
-        document.getElementById("auth-verified").textContent = verified;
-        document.getElementById("auth-pending").textContent = pending;
+        const totalElement = document.getElementById("auth-total");
+        const verifiedElement = document.getElementById("auth-verified");
+        const pendingElement = document.getElementById("auth-pending");
+        const countElement = document.getElementById("auth-resource-count");
 
-        document.getElementById("auth-resource-count").textContent =
-            `${total} Resources`;
+        if (totalElement) totalElement.textContent = total;
+        if (verifiedElement) verifiedElement.textContent = verified;
+        if (pendingElement) pendingElement.textContent = pending;
+
+        if (countElement) {
+            countElement.textContent = `${total} Resources`;
+        }
     }
 
     function renderResourceTable() {
@@ -277,6 +334,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         tableBody.innerHTML = resources.map(resource => {
             const status = getStatus(resource);
+            const integrityStatus = getIntegrityStatus(resource);
             const provenance = getProvenance(resource.id);
 
             const provenanceAvailable = Boolean(
@@ -299,9 +357,21 @@ document.addEventListener("DOMContentLoaded", async () => {
                     <td>${escapeHTML(getResourceFormat(resource))}</td>
 
                     <td>
-                        <span class="auth-status ${getStatusClass(status)}">
-                            ${getStatusLabel(status)}
-                        </span>
+                        <div class="auth-status-group">
+                            <div>
+                                <small>Integrity</small>
+                                <span class="auth-status ${getStatusClass(integrityStatus)}">
+                                    ${getIntegrityLabel(integrityStatus)}
+                                </span>
+                            </div>
+
+                            <div>
+                                <small>Authenticity Review</small>
+                                <span class="auth-status ${getStatusClass(status)}">
+                                    ${getStatusLabel(status)}
+                                </span>
+                            </div>
+                        </div>
                     </td>
 
                     <td>${provenanceAvailable ? "Recorded" : "Not Recorded"}</td>
@@ -461,6 +531,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         const provenance = getProvenance(resource.id);
         const status = getStatus(resource);
+        const integrityStatus = getIntegrityStatus(resource);
         const title = getResourceTitle(resource);
 
         if (recordHeading) {
@@ -483,9 +554,21 @@ document.addEventListener("DOMContentLoaded", async () => {
                         </p>
                     </div>
 
-                    <span class="auth-status ${getStatusClass(status)}">
-                        ${getStatusLabel(status)}
-                    </span>
+                    <div class="auth-status-group">
+                        <div>
+                            <small>Integrity Status</small>
+                            <span class="auth-status ${getStatusClass(integrityStatus)}">
+                                ${getIntegrityLabel(integrityStatus)}
+                            </span>
+                        </div>
+
+                        <div>
+                            <small>Authenticity Review</small>
+                            <span class="auth-status ${getStatusClass(status)}">
+                                ${getStatusLabel(status)}
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="provenance-details-grid">
@@ -573,11 +656,13 @@ document.addEventListener("DOMContentLoaded", async () => {
         event.preventDefault();
 
         const resource = getSelectedResource();
-        const message = document.getElementById("auth-review-message");
 
         if (!resource) {
-            showMessage("auth-review-message",
-                "Select a resource from the table first.", true);
+            showMessage(
+                "auth-review-message",
+                "Select a resource from the table first.",
+                true
+            );
             return;
         }
 
@@ -847,7 +932,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
             if (resources.length > 0) {
                 selectedResourceId = resources[0].id;
-
                 renderSelectedResource();
             } else {
                 renderSelectedResource();
