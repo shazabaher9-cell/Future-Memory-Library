@@ -63,22 +63,41 @@ supabaseClient.auth.onAuthStateChange((event) => {
     }
 });
 
+
 document.addEventListener("DOMContentLoaded", () => {
     const nav = document.querySelector(".nav");
 
     if (!nav) return;
 
-    const savedScroll = sessionStorage.getItem("adminNavScroll");
+    const storageKey = "adminNavScroll";
 
-    if (savedScroll !== null) {
-        nav.scrollLeft = Number(savedScroll);
-    }
+    // Save the current navigation position whenever it changes
+    nav.addEventListener("scroll", () => {
+        sessionStorage.setItem(storageKey, nav.scrollLeft);
+    }, { passive: true });
 
+    // Restore the saved position after the page layout is ready
+    const restoreNavPosition = () => {
+        const savedScroll = sessionStorage.getItem(storageKey);
+
+        if (savedScroll !== null) {
+            nav.scrollLeft = Number(savedScroll);
+        }
+    };
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(restoreNavPosition);
+    });
+
+    window.addEventListener("pageshow", restoreNavPosition);
+
+    // Save before navigating to another admin page
     nav.addEventListener("click", (event) => {
         const link = event.target.closest("a");
 
-        if (!link) return;
-
-        sessionStorage.setItem("adminNavScroll", nav.scrollLeft);
-    });
+        if (link) {
+            sessionStorage.setItem(storageKey, nav.scrollLeft);
+        }
+    }, true);
 });
+

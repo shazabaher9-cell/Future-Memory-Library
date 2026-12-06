@@ -1831,3 +1831,56 @@
     }
 }
 
+/* Backup Locations - Responsive Mobile Layout */
+@media (max-width: 768px) {
+    .backup-locations-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .backup-location-card {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        padding: 18px;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+    }
+
+    .backup-location-card h3,
+    .backup-location-description {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+    }
+
+    .backup-location-details {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    .backup-location-details > div {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .backup-location-details strong {
+        display: block;
+        overflow-wrap: anywhere;
+    }
+
+    .backup-section {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+}
+
