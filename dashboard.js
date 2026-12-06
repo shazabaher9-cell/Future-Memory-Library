@@ -3,7 +3,6 @@
 // DASHBOARD CONFIGURATION
 // ==========================================
 
-// Format dates
 function formatDashboardDate(value) {
     if (!value) return "Date unavailable";
 
@@ -22,7 +21,6 @@ function formatDashboardDate(value) {
     });
 }
 
-// Create table cells
 function createCell(row, value) {
     const cell = document.createElement("td");
     cell.textContent = value ?? "—";
@@ -30,15 +28,25 @@ function createCell(row, value) {
     return cell;
 }
 
-// Get resource preservation status
+// ==========================================
+// RESOURCE PRESERVATION STATUS
+// ==========================================
+
 function getResourceStatus(resource) {
-    const status =
+    const status = String(
         resource.integrity_status ||
         resource.preservation_status ||
-        "Not Checked";
+        "Not Checked"
+    ).trim().toLowerCase();
 
-    if (status === "Verified") return "Verified";
-    if (status === "Needs Review") return "Needs Review";
+    if (status === "verified") return "Verified";
+
+    if (
+        status === "needs review" ||
+        status === "needs_review"
+    ) {
+        return "Needs Review";
+    }
 
     return "Not Checked";
 }
@@ -50,6 +58,8 @@ function getResourceStatus(resource) {
 function renderDashboardResources(resources) {
     const tableBody = document.getElementById("dashboard-resources-body");
     const emptyState = document.getElementById("dashboard-resources-empty");
+
+    if (!tableBody || !emptyState) return;
 
     tableBody.innerHTML = "";
 
@@ -90,6 +100,7 @@ function renderDashboardResources(resources) {
         }
 
         badge.textContent = status;
+
         statusCell.appendChild(badge);
         row.appendChild(statusCell);
 
@@ -133,6 +144,8 @@ function renderRecentActivities(activities) {
     const container = document.getElementById("dashboard-activities-list");
     const emptyState = document.getElementById("dashboard-activities-empty");
 
+    if (!container || !emptyState) return;
+
     container.innerHTML = "";
 
     if (!activities || activities.length === 0) {
@@ -161,7 +174,6 @@ function renderRecentActivities(activities) {
 
         information.append(title, description);
 
-        // Display additional activity details when available
         if (activity.details) {
             const details = document.createElement("span");
             details.textContent = activity.details;
@@ -195,13 +207,13 @@ async function loadDashboardActivities() {
             .order("created_at", { ascending: false })
             .limit(5);
 
-        if (error) {
-            throw error;
-        }
+        if (error) throw error;
 
         const activities = data || [];
 
-        activityCounter.textContent = count ?? activities.length;
+        if (activityCounter) {
+            activityCounter.textContent = count ?? activities.length;
+        }
 
         renderRecentActivities(activities);
 
@@ -210,73 +222,134 @@ async function loadDashboardActivities() {
     } catch (error) {
         console.error("Unable to load dashboard activities:", error);
 
-        activityCounter.textContent = "—";
-        container.innerHTML = "";
+        if (activityCounter) {
+            activityCounter.textContent = "—";
+        }
 
-        emptyState.hidden = true;
+        if (container) {
+            container.innerHTML = "";
 
-        const message = document.createElement("p");
-        message.textContent =
-            "Unable to load recent activities. Please try again.";
+            const message = document.createElement("p");
+            message.textContent =
+                "Unable to load recent activities. Please try again.";
 
-        container.appendChild(message);
+            container.appendChild(message);
+        }
+
+        if (emptyState) {
+            emptyState.hidden = true;
+        }
     }
 }
 
 // ==========================================
-// LOAD DASHBOARD RESOURCES
+// LOAD DASHBOARD RESOURCES + CHECKSUMS
 // ==========================================
 
 async function loadDashboardResources() {
     const tableBody = document.getElementById("dashboard-resources-body");
 
     try {
-        const { data: resources, error } = await window.supabaseClient
-            .from("resources")
-            .select("*");
+        const [
+            resourcesResult,
+            checksumsResult
+        ] = await Promise.all([
 
-        if (error) {
-            throw error;
+            window.supabaseClient
+                .from("resources")
+                .select("*"),
+
+            window.supabaseClient
+                .from("preservation_checksums")
+                .select("resource_id, integrity_status, last_checked_at")
+
+        ]);
+
+        if (resourcesResult.error) {
+            throw resourcesResult.error;
         }
 
-        const resourceList = resources || [];
+        if (checksumsResult.error) {
+            throw checksumsResult.error;
+        }
 
-        const verified = resourceList.filter(
+        const resourceList = resourcesResult.data || [];
+        const checksumList = checksumsResult.data || [];
+
+        // Connect each checksum record to its resource
+        const checksumsMap = new Map(
+            checksumList.map(record => [
+                String(record.resource_id),
+                record
+            ])
+        );
+
+        const resourcesWithStatus = resourceList.map(resource => {
+            const checksum = checksumsMap.get(
+                String(resource.id)
+            );
+
+            return {
+                ...resource,
+
+                integrity_status:
+                    checksum?.integrity_status ||
+                    resource.integrity_status ||
+                    "Not Checked",
+
+                last_integrity_check:
+                    checksum?.last_checked_at || null
+            };
+        });
+
+        const verified = resourcesWithStatus.filter(
             resource => getResourceStatus(resource) === "Verified"
         ).length;
 
-        const review = resourceList.filter(
+        const review = resourcesWithStatus.filter(
             resource => getResourceStatus(resource) === "Needs Review"
         ).length;
 
-        document.getElementById("dashboard-total").textContent =
-            resourceList.length;
+        const totalElement = document.getElementById("dashboard-total");
+        const verifiedElement = document.getElementById("dashboard-verified");
+        const reviewElement = document.getElementById("dashboard-review");
 
-        document.getElementById("dashboard-verified").textContent =
-            verified;
+        if (totalElement) {
+            totalElement.textContent = resourcesWithStatus.length;
+        }
 
-        document.getElementById("dashboard-review").textContent =
-            review;
+        if (verifiedElement) {
+            verifiedElement.textContent = verified;
+        }
 
-        renderDashboardResources(resourceList);
-        renderPreservationOverview(resourceList);
+        if (reviewElement) {
+            reviewElement.textContent = review;
+        }
 
-        console.log("Dashboard resources loaded:", resourceList);
+        renderDashboardResources(resourcesWithStatus);
+        renderPreservationOverview(resourcesWithStatus);
+
+        console.log(
+            "Dashboard resources with preservation status:",
+            resourcesWithStatus
+        );
 
     } catch (error) {
         console.error("Unable to load dashboard resources:", error);
 
-        tableBody.innerHTML = "";
+        if (tableBody) {
+            tableBody.innerHTML = "";
 
-        const row = document.createElement("tr");
-        const cell = document.createElement("td");
+            const row = document.createElement("tr");
+            const cell = document.createElement("td");
 
-        cell.colSpan = 5;
-        cell.textContent =
-            "Unable to load resources. Please try again.";
+            cell.colSpan = 5;
+            cell.textContent =
+                "Unable to load resources. Please try again.";
 
-        row.appendChild(cell);
-        tableBody.appendChild(row);
+            row.appendChild(cell);
+            tableBody.appendChild(row);
+        }
     }
 }
 
@@ -289,15 +362,24 @@ async function updateDashboard() {
     await loadDashboardActivities();
 }
 
-window.adminAccessReady
-    .then(() => {
-        if (
-            window.currentAdminRole === "admin" ||
-            window.currentAdminRole === "viewer"
-        ) {
-            updateDashboard();
+async function initializeDashboard() {
+    try {
+        if (window.adminAccessReady) {
+            await window.adminAccessReady;
         }
-    })
-    .catch(error => {
-        console.error("Dashboard access initialization failed:", error);
-    });
+
+        const role = String(window.currentAdminRole || "").toLowerCase();
+
+        if (role === "admin" || role === "administrator" || role === "viewer") {
+            await updateDashboard();
+        }
+
+    } catch (error) {
+        console.error(
+            "Dashboard access initialization failed:",
+            error
+        );
+    }
+}
+
+initializeDashboard();
