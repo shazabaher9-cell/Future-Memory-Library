@@ -1,6 +1,4 @@
 
-const ACTIVITY_LOG_KEY = "futureMemoryLibraryActivityLog";
-
 const activityTableBody = document.getElementById("activity-table-body");
 const searchInput = document.getElementById("activity-search");
 const typeFilter = document.getElementById("activity-type");
@@ -11,59 +9,153 @@ const successfulActivitiesElement = document.getElementById("successful-activiti
 const failedActivitiesElement = document.getElementById("failed-activities");
 const activeAdministratorsElement = document.getElementById("active-administrators");
 
-function getActivityLog() {
-    try {
-        const savedActivities = JSON.parse(
-            localStorage.getItem(ACTIVITY_LOG_KEY)
-        );
+let activityRecords = [];
 
-        return Array.isArray(savedActivities) ? savedActivities : [];
-    } catch (error) {
-        console.error("Could not read activity log:", error);
-        return [];
-    }
+
+// ========================================
+// SUPABASE CLIENT
+// ========================================
+
+function getSupabaseClient() {
+    return window.supabaseClient ||
+        (typeof supabaseClient !== "undefined" ? supabaseClient : null);
 }
 
 
-function logActivity({
+// ========================================
+// WAIT FOR ADMIN ACCESS
+// ========================================
+
+async function waitForAdminAccess() {
+    if (window.adminAccessReady) {
+        await window.adminAccessReady;
+    }
+
+    const client = getSupabaseClient();
+
+    if (!client) {
+        throw new Error("Supabase client is not available.");
+    }
+
+    const { data: { user }, error } = await client.auth.getUser();
+
+    if (error) {
+        throw error;
+    }
+
+    if (!user) {
+        throw new Error("No authenticated user found.");
+    }
+
+    return { client, user };
+}
+
+
+// ========================================
+// GET USER DISPLAY NAME
+// ========================================
+
+function getUserDisplayName(user) {
+    return (
+        user.user_metadata?.full_name ||
+        user.user_metadata?.name ||
+        user.email ||
+        "Unknown user"
+    );
+}
+
+
+// ========================================
+// LOAD ACTIVITY LOG FROM SUPABASE
+// ========================================
+
+async function getActivityLog() {
+    const client = getSupabaseClient();
+
+    if (!client) {
+        throw new Error("Supabase client is not available.");
+    }
+
+    const { data, error } = await client
+        .from("activity_logs")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(1000);
+
+    if (error) {
+        throw error;
+    }
+
+    return (data || []).map(activity => ({
+        id: activity.id,
+        action: activity.action,
+        user: activity.user_name,
+        resource: activity.resource,
+        date: activity.created_at,
+        status: activity.status,
+        details: activity.details
+    }));
+}
+
+
+// ========================================
+// LOG NEW ACTIVITY
+// ========================================
+
+async function logActivity({
     action,
     resource = "System",
     details = "",
     status = "Success",
-    user = "Shaza Baher"
-}) {
-    const allowedStatuses = ["Success", "Failed", "Pending"];
-
-    const activityStatus = allowedStatuses.includes(status)
-        ? status
-        : "Success";
-
-    const newActivity = {
-        id: Date.now().toString() + Math.random().toString(16).slice(2),
-        action: action,
-        user: user,
-        resource: resource,
-        date: new Date().toISOString(),
-        status: activityStatus,
-        details: details
-    };
-
-    const activities = getActivityLog();
-
-    activities.unshift(newActivity);
-
+    user
+} = {}) {
     try {
-        localStorage.setItem(
-            ACTIVITY_LOG_KEY,
-            JSON.stringify(activities)
-        );
+        if (!action) {
+            throw new Error("Activity action is required.");
+        }
+
+        const { client, user: authUser } = await waitForAdminAccess();
+
+        const allowedStatuses = ["Success", "Failed", "Pending"];
+
+        const activityStatus = allowedStatuses.includes(status)
+            ? status
+            : "Success";
+
+        const newActivity = {
+            action: String(action),
+            user_name: user || getUserDisplayName(authUser),
+            resource: String(resource),
+            details: String(details),
+            status: activityStatus,
+            user_id: authUser.id
+        };
+
+        const { error } = await client
+            .from("activity_logs")
+            .insert([newActivity]);
+
+        if (error) {
+            throw error;
+        }
+
+        // Refresh the table if this page is currently open.
+        if (typeof refreshActivityLog === "function") {
+            await refreshActivityLog();
+        }
 
         return true;
+
     } catch (error) {
         console.error("Could not save activity:", error);
         return false;
     }
 }
+
+
+// ========================================
+// FORMAT ACTIVITY DATE
+// ========================================
 
 function formatActivityDate(dateValue) {
     const date = new Date(dateValue);
@@ -80,6 +172,11 @@ function formatActivityDate(dateValue) {
         minute: "2-digit"
     });
 }
+
+
+// ========================================
+// UPDATE STATISTICS
+// ========================================
 
 function updateActivityStatistics(activities) {
     const successfulActivities = activities.filter(
@@ -99,6 +196,11 @@ function updateActivityStatistics(activities) {
     failedActivitiesElement.textContent = failedActivities;
     activeAdministratorsElement.textContent = administrators.size;
 }
+
+
+// ========================================
+// RENDER ACTIVITY TABLE
+// ========================================
 
 function renderActivityTable(activities) {
     activityTableBody.innerHTML = "";
@@ -128,17 +230,17 @@ function renderActivityTable(activities) {
             activity.details || "No additional details"
         ];
 
+        const labels = [
+            "Activity",
+            "User",
+            "Resource",
+            "Date & Time",
+            "Status",
+            "Details"
+        ];
+
         values.forEach((value, index) => {
             const cell = document.createElement("td");
-
-            const labels = [
-                "Activity",
-                "User",
-                "Resource",
-                "Date & Time",
-                "Status",
-                "Details"
-            ];
 
             cell.setAttribute("data-label", labels[index]);
 
@@ -146,8 +248,7 @@ function renderActivityTable(activities) {
                 const statusBadge = document.createElement("span");
 
                 statusBadge.className =
-                    "activity-status " +
-                    String(value).toLowerCase();
+                    "activity-status " + String(value).toLowerCase();
 
                 statusBadge.textContent = value;
 
@@ -163,14 +264,17 @@ function renderActivityTable(activities) {
     });
 }
 
-function filterActivities() {
-    const activities = getActivityLog();
 
+// ========================================
+// FILTER ACTIVITIES
+// ========================================
+
+function filterActivities() {
     const searchText = searchInput.value.trim().toLowerCase();
     const selectedType = typeFilter.value.trim().toLowerCase();
     const selectedStatus = statusFilter.value.trim().toLowerCase();
 
-    const filteredActivities = activities.filter(activity => {
+    const filteredActivities = activityRecords.filter(activity => {
         const searchableText = [
             activity.action,
             activity.resource,
@@ -193,26 +297,56 @@ function filterActivities() {
 }
 
 
-function refreshActivityLog() {
-    const activities = getActivityLog();
+// ========================================
+// REFRESH ACTIVITY LOG
+// ========================================
 
-    updateActivityStatistics(activities);
-    filterActivities();
+async function refreshActivityLog() {
+    try {
+        activityTableBody.innerHTML = `
+            <tr>
+                <td colspan="6">Loading activities...</td>
+            </tr>
+        `;
+
+        activityRecords = await getActivityLog();
+
+        updateActivityStatistics(activityRecords);
+        filterActivities();
+
+    } catch (error) {
+        console.error("Could not load activity log:", error);
+
+        activityTableBody.innerHTML = `
+            <tr>
+                <td colspan="6">Could not load activities. Please check your connection and permissions.</td>
+            </tr>
+        `;
+    }
 }
 
+
+// ========================================
+// EVENT LISTENERS
+// ========================================
 
 searchInput.addEventListener("input", filterActivities);
 typeFilter.addEventListener("change", filterActivities);
 statusFilter.addEventListener("change", filterActivities);
 
 
+// Make the logging function available to other admin pages.
 window.logActivity = logActivity;
 
-window.addEventListener("storage", event => {
-    if (event.key === ACTIVITY_LOG_KEY) {
-        refreshActivityLog();
-    }
+
+// Refresh when returning to the page.
+window.addEventListener("focus", () => {
+    refreshActivityLog();
 });
 
+
+// ========================================
+// INITIALIZE PAGE
+// ========================================
 
 refreshActivityLog();
